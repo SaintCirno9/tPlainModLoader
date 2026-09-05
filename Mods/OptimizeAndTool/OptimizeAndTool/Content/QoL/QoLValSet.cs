@@ -19,6 +19,7 @@ namespace OptimizeAndTool.Content.QoL
         // 1. 全图晶塔无限制传送
         public static GetSetReset<bool> pylonUnlimitedPlacement = new GetSetReset<bool>(true, true);
         public static GetSetReset<bool> pylonFreeTeleport = new GetSetReset<bool>(true, true);
+        public static GetSetReset<bool> pylonShopBiomeOnly = new GetSetReset<bool>(true, true);
 
         // 2. 瞬传与微距传送
         public static GetSetReset<bool> instantRecall = new GetSetReset<bool>(true, true);
@@ -61,6 +62,7 @@ namespace OptimizeAndTool.Content.QoL
             {
                 CommandBuild.get2("pylonUnlimitedPlacement", pylonUnlimitedPlacement),
                 CommandBuild.get2("pylonFreeTeleport", pylonFreeTeleport),
+                CommandBuild.get2("pylonShopBiomeOnly", pylonShopBiomeOnly),
                 CommandBuild.get2("instantRecall", instantRecall),
                 CommandBuild.get2("altRightClickTeleport", altRightClickTeleport),
                 CommandBuild.get1("quickRespawn", quickRespawn, quickRespawnFrames, new CommandInt()),
@@ -77,6 +79,8 @@ namespace OptimizeAndTool.Content.QoL
                 CommandBuild.get2("treeFastGrow", treeFastGrow),
                 CommandBuild.get2("treeShakeGuaranteeFruit", treeShakeGuaranteeFruit),
                 CommandBuild.get2("gemTreeFullGemDrops", gemTreeFullGemDrops),
+                CommandBuild.get2(nameof(EcoGrowth.EnablePumpkinFastGrow), EcoGrowth.EnablePumpkinFastGrow),
+                CommandBuild.get2(nameof(EcoGrowth.EnableLifeFruitFastGrow), EcoGrowth.EnableLifeFruitFastGrow),
                 CommandBuild.get2("removeGraveyardVisuals", removeGraveyardVisuals),
                 CommandBuild.get2("antiGriefExplosions", antiGriefExplosions),
                 CommandBuild.get2("unsafeWallDrops", unsafeWallDrops),
@@ -109,6 +113,7 @@ namespace OptimizeAndTool.Content.QoL
                 new UIItemTitle(Main.Assets.Request<Texture2D>("Images/Item_4875", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value, "晶塔与传送便捷"),
                 UIBuild.get2(pylonUnlimitedPlacement, "解除单世界同类型晶塔只能放置一个的限制", "Images/Item_4875", "晶塔无放置上限"),
                 UIBuild.get2(pylonFreeTeleport, "全图晶塔传送无视危险、无视群落、无需靠近晶塔、无需周围有NPC", "Images/Item_4875", "晶塔无限制全图传送"),
+                UIBuild.get2(pylonShopBiomeOnly, "城镇 NPC 售卖晶塔仅看当前所处生物群落（免除快乐度、邻居人数与邪恶群落限制）", "Images/Item_4875", "晶塔售卖免除限制"),
                 UIBuild.get2(instantRecall, "消除魔镜/冰雪镜/手机/海螺/回程药水等施法前摇延迟，点击瞬间传送", "Images/Item_50", "魔镜/回程药水瞬传"),
                 UIBuild.get2(altRightClickTeleport, "在游戏世界中按住 Alt 并右击鼠标，瞬移至光标位置（自动智能吸附空位，便于钻入狭窄小角落）", "Images/Item_1326", "Alt+右键微距传送"),
 

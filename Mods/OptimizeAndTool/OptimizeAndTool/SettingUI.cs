@@ -237,6 +237,8 @@ namespace OptimizeAndTool
             public bool PylonUnlimitedPlacement = true;
             [ConfigBind(typeof(QoLValSet), nameof(QoLValSet.pylonFreeTeleport))]
             public bool PylonFreeTeleport = true;
+            [ConfigBind(typeof(QoLValSet), nameof(QoLValSet.pylonShopBiomeOnly))]
+            public bool PylonShopBiomeOnly = true;
             [ConfigBind(typeof(QoLValSet), nameof(QoLValSet.instantRecall))]
             public bool InstantRecall = true;
             [ConfigBind(typeof(QoLValSet), nameof(QoLValSet.altRightClickTeleport))]
@@ -373,12 +375,6 @@ namespace OptimizeAndTool
             public float BedTimeRateVal = 5f;
             [ConfigBind(typeof(Content.QoL.BedRules), nameof(Content.QoL.BedRules.EnableOnePlayerSleep))]
             public bool OnePlayerSleep = false;
-
-            // 晶塔细分 (QoL.PylonRules)
-            [ConfigBind(typeof(Content.QoL.PylonRules), nameof(Content.QoL.PylonRules.EnableNoNPCCheck))]
-            public bool PylonNoNPCNeeded = false;
-            [ConfigBind(typeof(Content.QoL.PylonRules), nameof(Content.QoL.PylonRules.EnableIgnoreBiome))]
-            public bool PylonIgnoreBiome = false;
 
             // 失焦保持运行 (QoL.KeepRunningWhenUnfocused)
             [ConfigBind(typeof(Content.QoL.KeepRunningWhenUnfocused), nameof(Content.QoL.KeepRunningWhenUnfocused.Enable))]

@@ -61,7 +61,6 @@ namespace OptimizeAndTool.Content.Patch
                     // 批次 5.1: 世界规则与生态优化
                     typeof(QoL.EcologyHooks),
                     typeof(QoL.PylonHooks),
-                    typeof(QoL.PylonRuleHooks),
                     typeof(QoL.EcoGrowthHooks),
                     typeof(QoL.SlimeAndLavaHooks),
                     typeof(QoL.BedRulesHooks),

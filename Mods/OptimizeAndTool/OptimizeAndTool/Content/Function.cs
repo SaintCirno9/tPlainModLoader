@@ -99,9 +99,8 @@ namespace OptimizeAndTool.Content
             yield return new ModuleRegistration("NoBiomeSpread", ModuleCategory.EconomyAndWorld, NoBiomeSpread.GetUI, NoBiomeSpread.GetCO, 40, 390);
             yield return new ModuleRegistration("NoConditionTeamTP", ModuleCategory.EconomyAndWorld, NoConditionTeamTP.GetUI, NoConditionTeamTP.GetCO, 50, 400);
 
-            // 10. 床、晶塔与多人协作 (BedAndPylon - Images/Item_2129)
+            // 10. 床与多人协作 (BedAndPylon - Images/Item_2129)
             yield return new ModuleRegistration("BedRules", ModuleCategory.BedAndPylon, BedRules.GetUI, BedRules.GetCO, 0, 410);
-            yield return new ModuleRegistration("PylonRules", ModuleCategory.BedAndPylon, PylonRules.GetUI, PylonRules.GetCO, 10, 420);
             yield return new ModuleRegistration("KeepRunningWhenUnfocused", ModuleCategory.BedAndPylon, KeepRunningWhenUnfocused.GetUI, KeepRunningWhenUnfocused.GetCO, 20, 430);
             yield return new ModuleRegistration("TeamShare", ModuleCategory.BedAndPylon, TeamShare.GetUI, TeamShare.GetCO, 30, 440);
 

@@ -13,6 +13,9 @@ namespace OptimizeAndTool.Content.QoL
     {
         private static bool _registered = false;
 
+        [System.ThreadStatic]
+        private static bool _inPylonShopSetup;
+
         public static void RegisterAll()
         {
             if (_registered) return;
@@ -22,6 +25,7 @@ namespace OptimizeAndTool.Content.QoL
             On_TeleportPylonsSystem.DoesPositionHaveEnoughNPCs += Hook_DoesPositionHaveEnoughNPCs;
             On_TeleportPylonsSystem.DoesPylonAcceptTeleportation += Hook_DoesPylonAcceptTeleportation;
             On_TeleportPylonsSystem.HandleTeleportRequest += Hook_HandleTeleportRequest;
+            On_Chest.SetupShop += Hook_SetupShop;
             _registered = true;
         }
 
@@ -34,6 +38,7 @@ namespace OptimizeAndTool.Content.QoL
             On_TeleportPylonsSystem.DoesPositionHaveEnoughNPCs -= Hook_DoesPositionHaveEnoughNPCs;
             On_TeleportPylonsSystem.DoesPylonAcceptTeleportation -= Hook_DoesPylonAcceptTeleportation;
             On_TeleportPylonsSystem.HandleTeleportRequest -= Hook_HandleTeleportRequest;
+            On_Chest.SetupShop -= Hook_SetupShop;
             _registered = false;
         }
 
@@ -66,11 +71,47 @@ namespace OptimizeAndTool.Content.QoL
 
         private static bool Hook_DoesPositionHaveEnoughNPCs(On_TeleportPylonsSystem.orig_DoesPositionHaveEnoughNPCs orig, int numberOfNPCsRequiredToGenerateTeleportationMarker, Point16 centerTileCoords)
         {
-            if (QoLValSet.pylonFreeTeleport.val)
+            if (_inPylonShopSetup || QoLValSet.pylonFreeTeleport.val)
             {
                 return true;
             }
             return orig(numberOfNPCsRequiredToGenerateTeleportationMarker, centerTileCoords);
+        }
+
+        private static void Hook_SetupShop(On_Chest.orig_SetupShop orig, Chest self, int type)
+        {
+            if (!QoLValSet.pylonShopBiomeOnly.val)
+            {
+                orig(self, type);
+                return;
+            }
+
+            Player localPlayer = Main.LocalPlayer;
+            float oldPriceAdjustment = localPlayer != null ? localPlayer.currentShoppingSettings.PriceAdjustment : 1f;
+            bool oldCorrupt = localPlayer != null && localPlayer.ZoneCorrupt;
+            bool oldCrimson = localPlayer != null && localPlayer.ZoneCrimson;
+            bool oldInSetup = _inPylonShopSetup;
+            try
+            {
+                _inPylonShopSetup = true;
+                if (localPlayer != null)
+                {
+                    localPlayer.currentShoppingSettings.PriceAdjustment = 0.85f;
+                    localPlayer.ZoneCorrupt = false;
+                    localPlayer.ZoneCrimson = false;
+                }
+                orig(self, type);
+            }
+            finally
+            {
+                _inPylonShopSetup = oldInSetup;
+                if (localPlayer != null)
+                {
+                    localPlayer.currentShoppingSettings.PriceAdjustment = oldPriceAdjustment;
+                    localPlayer.ZoneCorrupt = oldCorrupt;
+                    localPlayer.ZoneCrimson = oldCrimson;
+                }
+            }
         }
 
         private static bool Hook_DoesPylonAcceptTeleportation(On_TeleportPylonsSystem.orig_DoesPylonAcceptTeleportation orig, TeleportPylonsSystem self, TeleportPylonInfo info, Player player)

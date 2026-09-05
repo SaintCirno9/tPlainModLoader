@@ -35,7 +35,7 @@ namespace OptimizeAndTool.Utils
         DropAndDeath,
         /// <summary>经济、事件与环境规则 (Images/Item_73)</summary>
         EconomyAndWorld,
-        /// <summary>床、晶塔与多人协作 (Images/Item_2129)</summary>
+        /// <summary>床与多人协作 (Images/Item_2129)</summary>
         BedAndPylon,
         /// <summary>杂项辅助 (玩家能力) (Images/Item_1326)</summary>
         CheatPlayer,
@@ -155,7 +155,7 @@ namespace OptimizeAndTool.Utils
             _categories.Add(new CategoryMetadata(ModuleCategory.Fishing, "渔夫任务与钓鱼 QoL", "Images/Item_2422", 70));
             _categories.Add(new CategoryMetadata(ModuleCategory.DropAndDeath, "消耗、掉落与死亡规则", "Images/Item_6", 80));
             _categories.Add(new CategoryMetadata(ModuleCategory.EconomyAndWorld, "经济、事件与环境规则", "Images/Item_73", 90));
-            _categories.Add(new CategoryMetadata(ModuleCategory.BedAndPylon, "床、晶塔与多人协作", "Images/Item_2129", 100));
+            _categories.Add(new CategoryMetadata(ModuleCategory.BedAndPylon, "床与多人协作", "Images/Item_2129", 100));
             _categories.Add(new CategoryMetadata(ModuleCategory.CheatPlayer, "杂项辅助 (玩家能力)", "Images/Item_1326", 110));
             _categories.Add(new CategoryMetadata(ModuleCategory.CheatWorld, "杂项辅助 (世界与环境)", "Images/Item_2997", 120));
             _categories.Add(new CategoryMetadata(ModuleCategory.CheatQoL, "杂项 QoL 增强", "Images/Item_3611", 130));
