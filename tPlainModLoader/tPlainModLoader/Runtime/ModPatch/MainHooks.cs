@@ -614,7 +614,7 @@ namespace TPML.ModPatch
                     string playerName = playerFile?.Name ?? playerFile?.Player?.name;
                     if (!string.IsNullOrEmpty(playerName))
                     {
-                        SidecarSaveManager.DeletePlayerSave(playerName);
+                        SidecarSaveManager.DeletePlayerSave(playerName, playerFile?.Path);
                     }
                 }
             }

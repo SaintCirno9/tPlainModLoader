@@ -161,16 +161,27 @@ namespace TPML.Content.IO
         }
 
         /// <summary>
-        /// 删除指定角色的伴随存档文件
+        /// 删除指定角色的伴随存档文件（支持按显示名与实际文件路径名双重清理，并清理 .bak 备份）
         /// </summary>
-        public static void DeletePlayerSave(string playerName)
+        public static void DeletePlayerSave(string playerName, string playerFilePath = null)
         {
             try
             {
-                string path = GetPlayerSavePath(playerName);
-                if (File.Exists(path))
+                if (!string.IsNullOrEmpty(playerName))
                 {
-                    File.Delete(path);
+                    string path = GetPlayerSavePath(playerName);
+                    if (File.Exists(path)) File.Delete(path);
+                    if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
+                }
+
+                if (!string.IsNullOrEmpty(playerFilePath))
+                {
+                    string filePath = GetPlayerSavePath(null, playerFilePath);
+                    if (!string.IsNullOrEmpty(filePath))
+                    {
+                        if (File.Exists(filePath)) File.Delete(filePath);
+                        if (File.Exists(filePath + ".bak")) File.Delete(filePath + ".bak");
+                    }
                 }
             }
             catch { }

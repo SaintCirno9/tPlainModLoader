@@ -40,6 +40,7 @@ namespace TPML.Content
                 On_Player.UpdateArmorSets += Hook_UpdateArmorSets;
                 On_Player.SavePlayer += Hook_SavePlayer;
                 On_Player.LoadPlayer += Hook_LoadPlayer;
+                On_PlayerFileData.CreateAndSave += Hook_CreateAndSave;
                 On_PlayerFileData.SetAsActive += Hook_SetAsActive;
                 On_Player.DropTombstone += Hook_DropTombstone;
                 On_Player.AdjTiles += Hook_AdjTiles;
@@ -256,6 +257,17 @@ namespace TPML.Content
                 }
             }
             return result;
+        }
+
+        private static PlayerFileData Hook_CreateAndSave(On_PlayerFileData.orig_CreateAndSave orig, Player player)
+        {
+            if (player != null && !string.IsNullOrEmpty(player.name))
+            {
+                SidecarSaveManager.DeletePlayerSave(player.name);
+                ModItemSidecarEngine.ResetContainers();
+            }
+
+            return orig(player);
         }
 
         private static void Hook_SetAsActive(On_PlayerFileData.orig_SetAsActive orig, PlayerFileData self)
