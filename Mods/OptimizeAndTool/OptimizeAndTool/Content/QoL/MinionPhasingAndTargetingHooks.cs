@@ -42,7 +42,16 @@ namespace OptimizeAndTool.Content.QoL
             ProjectileID.Pygmy4,
             ProjectileID.StormTigerTier1,
             ProjectileID.StormTigerTier2,
-            ProjectileID.StormTigerTier3
+            ProjectileID.StormTigerTier3,
+            ProjectileID.DeadCellsMushroomBoiMinion,
+            ProjectileID.FlinxMinion,
+            ProjectileID.VampireFrog,
+            ProjectileID.PalworldMinionCattiva,
+            ProjectileID.PalworldMinionTrustyCattiva,
+            ProjectileID.PalworldMinionFoxsparks,
+            ProjectileID.PalworldMinionTrustyFoxsparks,
+            ProjectileID.ClayPotMinion,
+            ProjectileID.AbigailMinion
         };
 
         public static void RegisterAll()
@@ -97,6 +106,7 @@ namespace OptimizeAndTool.Content.QoL
         {
             if (proj == null) return false;
             if (WalkingMinionTypes.Contains(proj.type)) return true;
+            if (proj.aiStyle == 67) return true;
             if (proj.aiStyle == 26)
             {
                 switch (proj.type)
@@ -228,6 +238,9 @@ namespace OptimizeAndTool.Content.QoL
                 {
                     _currentSummonProjectile = null;
                 }
+
+                // AI 执行后立即执行后置相位穿墙逻辑，防止原版 AI (如 AI_067) 重置覆盖 tileCollide
+                PostAIPhasingHandler(self);
             }
             else
             {
@@ -247,18 +260,14 @@ namespace OptimizeAndTool.Content.QoL
                         self.tileCollide = false;
                     }
                 }
-                // 2. 仆从本体穿墙管理
+                // 2. 仆从本体前置管理
                 else if (IsMinionOrSentry(self))
                 {
                     if (QoLValSet.minionPhasing.val)
                     {
-                        if (IsWalkingMinion(self))
+                        if (!IsWalkingMinion(self))
                         {
-                            HandleWalkingMinionPhasing(self);
-                        }
-                        else
-                        {
-                            // 飞行类仆从与哨兵：完全穿墙移动
+                            // 飞行类仆从与哨兵：前置设置穿墙
                             self.tileCollide = false;
                         }
                     }
@@ -272,14 +281,32 @@ namespace OptimizeAndTool.Content.QoL
             orig(self, i);
         }
 
+        private static void PostAIPhasingHandler(Projectile self)
+        {
+            if (self == null || !self.active) return;
+
+            if (!IsWalkingMinion(self))
+            {
+                // 飞行类仆从与哨兵：确保完全穿墙移动（防止原版 AI 内部把 tileCollide 改回 true）
+                self.tileCollide = false;
+                return;
+            }
+
+            // 走地仆从智能穿墙突进与回防处理
+            HandleWalkingMinionPhasing(self);
+        }
+
         private static void HandleWalkingMinionPhasing(Projectile self)
         {
-            // 获取可能锁定的目标
+            int whoAmI = self.whoAmI;
+            Player player = Main.player[self.owner];
+            if (player == null || !player.active) return;
+
+            // 1. 尝试获取索敌目标
             NPC target = self.OwnerMinionAttackTargetNPC;
             if (target == null || !target.CanBeChasedBy(self))
             {
-                // 扫描视野范围内的最近有效敌怪
-                float closestDist = 1800f;
+                float closestDist = QoLValSet.minionRangeBoost.val ? 1800f : 1000f;
                 int found = -1;
                 for (int n = 0; n < Main.maxNPCs; n++)
                 {
@@ -302,42 +329,96 @@ namespace OptimizeAndTool.Content.QoL
 
             bool insideSolid = Collision.SolidCollision(self.position, self.width, self.height);
 
-            // 当有追击目标时进行受阻判断
+            // 2. 有敌怪目标：突进攻击逻辑
             if (target != null && target.active && target.CanBeChasedBy(self))
             {
-                // 未 Hook 的真实视线检测判断是否隔墙
+                // 此时 _currentSummonProjectile 为 null，CanHitLine 进行真实障碍检测
                 bool hasLineOfSight = Collision.CanHitLine(self.position, self.width, self.height, target.position, target.width, target.height);
 
                 if (!hasLineOfSight || insideSolid)
                 {
-                    // 激活相位穿墙突进模式
-                    _isPhasingDash[self.whoAmI] = true;
+                    // 激活虚化幽灵突进模式
+                    _isPhasingDash[whoAmI] = true;
+                    self.tileCollide = false;
+                    self.friendly = true;
+
+                    // 朝向目标直线飞掠穿墙，接管原有走地重力下坠
+                    Vector2 dir = (target.Center - self.Center).SafeNormalize(Vector2.UnitY);
+                    float targetSpeed = 13.5f;
+                    self.velocity = Vector2.Lerp(self.velocity, dir * targetSpeed, 0.28f);
+
+                    ApplyPhasingVisuals(self);
+                    return;
+                }
+
+                // 离开物块且视线畅通时，平滑退出虚化突进并恢复地面碰撞物理
+                if (!insideSolid)
+                {
+                    if (_isPhasingDash[whoAmI])
+                    {
+                        _isPhasingDash[whoAmI] = false;
+                        self.alpha = 0;
+                    }
+                    self.tileCollide = true;
+                }
+                return;
+            }
+
+            // 3. 无敌怪目标（脱战状态）：智能穿墙回防逻辑
+            float distToPlayer = Vector2.Distance(self.Center, player.Center);
+            if (distToPlayer > 70f)
+            {
+                bool hasLineOfSightToPlayer = Collision.CanHitLine(self.position, self.width, self.height, player.position, player.width, player.height);
+
+                if (!hasLineOfSightToPlayer || insideSolid)
+                {
+                    // 隔墙回防飞掠
+                    _isPhasingDash[whoAmI] = true;
                     self.tileCollide = false;
 
-                    // 在物块中穿梭时赋予冲刺速度并产生微弱幻影粒子
-                    if (insideSolid)
-                    {
-                        Vector2 dir = (target.Center - self.Center).SafeNormalize(Vector2.UnitY);
-                        float currentSpd = self.velocity.Length();
-                        float targetSpd = Math.Max(currentSpd, 10f);
-                        self.velocity = Vector2.Lerp(self.velocity, dir * targetSpd, 0.2f);
+                    Vector2 dir = (player.Center - self.Center).SafeNormalize(Vector2.UnitY);
+                    float targetSpeed = 12f;
+                    self.velocity = Vector2.Lerp(self.velocity, dir * targetSpeed, 0.22f);
 
-                        if (Main.rand.Next(4) == 0)
-                        {
-                            Dust d = Dust.NewDustDirect(self.position, self.width, self.height, DustID.PinkCrystalShard, 0f, 0f, 150, default, 1f);
-                            d.noGravity = true;
-                            d.velocity *= 0.2f;
-                        }
-                    }
+                    ApplyPhasingVisuals(self);
                     return;
                 }
             }
 
-            // 离开物块且视线畅通时无缝恢复地面碰撞物理
+            // 回到主人同室且离开物块
             if (!insideSolid)
             {
-                _isPhasingDash[self.whoAmI] = false;
+                if (_isPhasingDash[whoAmI])
+                {
+                    _isPhasingDash[whoAmI] = false;
+                    self.alpha = 0;
+                }
                 self.tileCollide = true;
+            }
+        }
+
+        private static void ApplyPhasingVisuals(Projectile self)
+        {
+            // 半透明虚化
+            self.alpha = Math.Max(self.alpha, 110);
+
+            // 朝向更新
+            if (self.velocity.X != 0f)
+            {
+                self.spriteDirection = Math.Sign(self.velocity.X);
+            }
+
+            // 微弱粒子残影特效（每 3 帧产生 1 个残影粒子）
+            if (Main.rand.Next(3) == 0)
+            {
+                int dustType = DustID.PinkCrystalShard;
+                if (self.type == ProjectileID.DeadCellsMushroomBoiMinion)
+                {
+                    dustType = DustID.PurpleCrystalShard;
+                }
+                Dust d = Dust.NewDustDirect(self.position, self.width, self.height, dustType, 0f, 0f, 150, default, 1f);
+                d.noGravity = true;
+                d.velocity *= 0.15f;
             }
         }
 
