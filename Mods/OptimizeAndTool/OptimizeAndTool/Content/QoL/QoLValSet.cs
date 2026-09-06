@@ -104,7 +104,7 @@ namespace OptimizeAndTool.Content.QoL
                 UIBuild.get2(herbFastGrow, "玩家周围草药（幼苗->成熟->开花两阶段）、仙人掌与竹子等平滑渐进生长", "Images/Item_313", "草药与作物极速生长"),
                 UIBuild.get2(herbBloomAnytime, "草药在任意时刻均视为开花状态，收获必掉种子与额外草药", "Images/Item_309", "草药任意时刻开花"),
                 UIBuild.get2(staffOfRegenAutoReplant, "使用再生法杖或再生之斧收获草药时自动原地重新播种", "Images/Item_213", "再生法杖收获自动补种"),
-                UIBuild.get2(treeFastGrow, "全树种（森林/棕榈/宝石树/灰烬树/巨型发光蘑菇等）平滑极速生长，长成时自动锁定原版最高高度以最大化木材收获", "Images/Item_27", "树木极速生长(锁定最高)"),
+                UIBuild.get2(treeFastGrow, "全树种（森林树26格/棕榈25格/发光蘑菇与宝石树24格/灰烬树12格）平滑极速生长并自适应净空，100%饱满树冠且自然枝繁叶茂", "Images/Item_27", "树木极速生长(锁定最高)"),
                 UIBuild.get2(treeShakeGuaranteeFruit, "摇树必定掉落当前树种对应的水果", "Images/Item_4009", "摇树必掉水果"),
                 UIBuild.get2(gemTreeFullGemDrops, "破坏宝石树干全段方块必定掉落对应宝石", "Images/Item_182", "宝石树全段掉宝石"),
                 UIBuild.get2(EcoGrowth.EnablePumpkinFastGrow, "南瓜藤生长速度大幅提升（每次生长直接推进至多 4 个阶段）", "Images/Item_1725", "南瓜迅速生长"),

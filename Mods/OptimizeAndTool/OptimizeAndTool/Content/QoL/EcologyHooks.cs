@@ -25,7 +25,10 @@ namespace OptimizeAndTool.Content.QoL
             On_WorldGen.AttemptToGrowTreeFromSapling += Hook_AttemptToGrowTreeFromSapling;
             IL_WorldGen.GrowTree += Hook_GrowTree_IL;
             IL_WorldGen.GrowPalmTree += Hook_GrowPalmTree_IL;
+            IL_WorldGen.GrowTreeWithSettings += Hook_GrowTreeWithSettings_IL;
+            IL_WorldGen.GrowUndergroundTree += Hook_GrowUndergroundTree_IL;
             IL_WorldGen.GrowEpicTree += Hook_GrowEpicTree_IL;
+            On_WorldGen.GrowShroom += Hook_GrowShroom;
             On_WorldGen.ShakeTree += Hook_ShakeTree;
             On_SceneMetrics.CalculateZones += Hook_CalculateZones;
             _registered = true;
@@ -42,7 +45,10 @@ namespace OptimizeAndTool.Content.QoL
             On_WorldGen.AttemptToGrowTreeFromSapling -= Hook_AttemptToGrowTreeFromSapling;
             IL_WorldGen.GrowTree -= Hook_GrowTree_IL;
             IL_WorldGen.GrowPalmTree -= Hook_GrowPalmTree_IL;
+            IL_WorldGen.GrowTreeWithSettings -= Hook_GrowTreeWithSettings_IL;
+            IL_WorldGen.GrowUndergroundTree -= Hook_GrowUndergroundTree_IL;
             IL_WorldGen.GrowEpicTree -= Hook_GrowEpicTree_IL;
+            On_WorldGen.GrowShroom -= Hook_GrowShroom;
             On_WorldGen.ShakeTree -= Hook_ShakeTree;
             On_SceneMetrics.CalculateZones -= Hook_CalculateZones;
             SetTreeSettings(false);
@@ -160,13 +166,23 @@ namespace OptimizeAndTool.Content.QoL
                             WorldGen.PlaceBamboo(rx, ry - 1);
                         }
                     }
-                    // 6. 巨型发光蘑菇生长（地下发光蘑菇草皮上的蘑菇树）
-                    else if ((growTree || naturalBoost) && tile.type == TileID.MushroomPlants && (double)ry > Main.worldSurface)
+                    // 6. 发光蘑菇树生长（支持地表与地下发光蘑菇草皮 MushroomGrass 及其上的小蘑菇 MushroomPlants）
+                    else if ((growTree || naturalBoost) && (tile.type == TileID.MushroomGrass || tile.type == TileID.MushroomPlants))
                     {
-                        int mushroomTreeChance = Math.Max(1, 8 - (speedMult - 1) / 3);
-                        if (Main.rand.Next(mushroomTreeChance) == 0)
+                        int groundY = (tile.type == TileID.MushroomPlants) ? ry + 1 : ry;
+                        if (groundY < Main.maxTilesY - 5 && Main.tile[rx, groundY] != null && Main.tile[rx, groundY].active() && Main.tile[rx, groundY].type == TileID.MushroomGrass)
                         {
-                            WorldGen.GrowEpicTree(rx, ry);
+                            int mushroomTreeChance = Math.Max(1, 4 - (speedMult - 1) / 5);
+                            if (Main.rand.Next(mushroomTreeChance) == 0)
+                            {
+                                // 若草皮上方有小发光蘑菇，先清理小蘑菇以便树木生长空间判定通过
+                                if (Main.tile[rx, groundY - 1] != null && Main.tile[rx, groundY - 1].active() && Main.tile[rx, groundY - 1].type == TileID.MushroomPlants)
+                                {
+                                    WorldGen.KillTile(rx, groundY - 1, noItem: true);
+                                }
+                                // 调用 GrowTree 催生具有完整左右侧枝（Tree_Branches_14 带小伞盖）、巨型饱满树冠（Tree_Tops_14）与发光落叶的真正发光蘑菇树！
+                                WorldGen.GrowTree(rx, groundY);
+                            }
                         }
                     }
                     // 7. 草坪自然作物与地表蘑菇主动催生（隔离腐化蔓延，仅生成植物与蘑菇）
@@ -360,27 +376,117 @@ namespace OptimizeAndTool.Content.QoL
 
         private static void SetTreeSettings(bool enableMaxHeight)
         {
-            int min = enableMaxHeight ? 12 : 7;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Ruby.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Diamond.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Topaz.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Amethyst.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Sapphire.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Emerald.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.GemTree_Amber.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.VanityTree_Sakura.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.VanityTree_Willow.TreeHeightMin = min;
-            WorldGen.GrowTreeSettings.Profiles.Tree_Ash.TreeHeightMin = min;
+            int gemMin = enableMaxHeight ? 24 : 7;
+            int gemMax = enableMaxHeight ? 24 : 12;
+            int vanityMin = enableMaxHeight ? 12 : 7;
+            int vanityMax = 12;
+
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Ruby, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Diamond, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Topaz, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Amethyst, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Sapphire, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Emerald, gemMin, gemMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.GemTree_Amber, gemMin, gemMax);
+
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.VanityTree_Sakura, vanityMin, vanityMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.VanityTree_Willow, vanityMin, vanityMax);
+            SetProfileHeight(ref WorldGen.GrowTreeSettings.Profiles.Tree_Ash, vanityMin, vanityMax);
+        }
+
+        private static void SetProfileHeight(ref WorldGen.GrowTreeSettings profile, int minHeight, int maxHeight)
+        {
+            profile.TreeHeightMin = minHeight;
+            profile.TreeHeightMax = maxHeight;
+        }
+
+        private static int ComputeAdaptiveTreeHeight(int x, int groundY, int targetMaxHeight)
+        {
+            // 向上探测实心障碍物，探测区间 [groundY - 1, groundY - (targetMaxHeight + 4)]
+            int maxScan = targetMaxHeight + 4;
+            int availableSpace = maxScan;
+            for (int dy = 1; dy <= maxScan; dy++)
+            {
+                int checkY = groundY - dy;
+                if (checkY < 5)
+                {
+                    availableSpace = dy - 1;
+                    break;
+                }
+                Tile tile = Main.tile[x, checkY];
+                if (tile != null && tile.active())
+                {
+                    // 若为树苗、小蘑菇或普通无害杂草，不算实体遮挡
+                    if (tile.type == TileID.Saplings || tile.type == TileID.GemSaplings ||
+                        tile.type == TileID.VanityTreeSakuraSaplings || tile.type == TileID.VanityTreeWillowSaplings ||
+                        tile.type == TileID.Plants || tile.type == TileID.MushroomPlants)
+                    {
+                        continue;
+                    }
+                    availableSpace = dy - 1;
+                    break;
+                }
+            }
+            int maxFit = availableSpace - 4;
+            if (maxFit < 5) maxFit = 5;
+            return Math.Min(targetMaxHeight, maxFit);
         }
 
         private static void Hook_GrowTree_IL(ILContext il)
         {
             var cursor = new ILCursor(il);
-            // 原版 WorldGen.GrowTree: int num2 = genRand.Next(5, 17) + treeHeightAddon;
-            // 将随机下限 5 替换为 16，锁定长成为最高 16 格
-            if (cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcI4(5)))
+
+            // 0. 放开液体限制：允许在水下、微光池等液体中自然破土生长
+            cursor.Index = 0;
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchLdsfld(out var field) && field.Name == "notTheBees"))
             {
-                cursor.EmitDelegate<Func<int, int>>(min => QoLValSet.treeFastGrow.val ? 16 : min);
+                cursor.EmitDelegate<Func<bool, bool>>(vanillaNotTheBees => QoLValSet.treeFastGrow.val || vanillaNotTheBees);
+            }
+
+            // 1. 拦截最终高度汇聚点：覆盖 errorWorld (2~101) 与 extraLivingTrees (+0~10)
+            // 原版对应: int num3 = num2 + 4; 即 ldloc.s V_4; ldc.i4.4; add; stloc.s V_5;
+            if (cursor.TryGotoNext(MoveType.Before,
+                instr => instr.MatchLdloc(4) || instr.OpCode == Mono.Cecil.Cil.OpCodes.Ldloc_S,
+                instr => instr.MatchLdcI4(4),
+                instr => instr.MatchAdd(),
+                instr => instr.MatchStloc(5) || instr.OpCode == Mono.Cecil.Cil.OpCodes.Stloc_S))
+            {
+                // 移动到 ldloc.s V_4 之后，此时栈顶是 num2
+                cursor.Index++;
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldarg_0); // int i (树根X)
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldloc_0); // int j (草皮Y)
+                cursor.EmitDelegate<Func<int, int, int, int>>((currentHeight, x, groundY) =>
+                {
+                    if (!QoLValSet.treeFastGrow.val) return currentHeight;
+                    return ComputeAdaptiveTreeHeight(x, groundY, 26);
+                });
+                // 存回局部变量 V_4 (num2)，使后续循环画树干与树顶坐标全部使用 26 格自适应高度
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Dup);
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Stloc_S, il.Body.Variables[4]);
+            }
+
+            // 2. 100% 饱满树冠与巨型蘑菇伞盖生成：彻底杜绝原版 1/13 (7.7%) 稀有秃顶断桩与天顶世界断桩
+            // 原版对应: if (genRand.Next(13) != 0 && !flag3) 即指令 1589~1596 处的判定
+            // 指令特征: ldc.i4 176 -> stfld frameY -> call get_genRand -> ldc.i4.s 13 -> callvirt Next(int)
+            cursor.Index = 0;
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchLdcI4(176),
+                instr => instr.MatchStfld(out var field) && field.Name == "frameY",
+                instr => instr.MatchCall(out var getRand) && getRand.Name == "get_genRand",
+                instr => instr.MatchLdcI4(13),
+                instr => instr.MatchCallvirt(out var nextMethod) && nextMethod.Name == "Next"))
+            {
+                // 1) 拦截 Next(13) 返回值：若开启急速生长，强制返回 1（非 0），杜绝 brfalse IL_1168 跳转至秃顶分支
+                cursor.EmitDelegate<Func<int, int>>(randVal => QoLValSet.treeFastGrow.val ? 1 : randVal);
+
+                // 2) 移至 ldloc.s V_7 (flag3) 之后，短路 remixWorld 天顶世界检查
+                if (cursor.TryGotoNext(MoveType.After,
+                    instr => instr.MatchLdloc(7) || instr.OpCode == Mono.Cecil.Cil.OpCodes.Ldloc_S || (instr.Operand is Mono.Cecil.Cil.VariableDefinition v && v.Index == 7)))
+                {
+                    // 若开启急速生长，强制 flag3 为 false，杜绝 brtrue IL_1168 跳转
+                    cursor.EmitDelegate<Func<bool, bool>>(vanillaFlag3 => QoLValSet.treeFastGrow.val ? false : vanillaFlag3);
+                }
             }
         }
 
@@ -388,22 +494,177 @@ namespace OptimizeAndTool.Content.QoL
         {
             var cursor = new ILCursor(il);
             // 原版 WorldGen.GrowPalmTree: int num3 = genRand.Next(10, 21) + treeHeightAddon;
-            // 将随机下限 10 替换为 20，锁定长成为最高 20 格
-            if (cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcI4(10)))
+            // 匹配加法完成后存储高度处，自适应锁定为 25 格
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchCallvirt(out var method) && method.Name == "Next",
+                instr => instr.MatchLdarg(2),
+                instr => instr.MatchAdd()))
             {
-                cursor.EmitDelegate<Func<int, int>>(min => QoLValSet.treeFastGrow.val ? 20 : min);
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldarg_0); // i (树根X)
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldloc_0); // j (沙块Y)
+                cursor.EmitDelegate<Func<int, int, int, int>>((currentHeight, x, groundY) =>
+                {
+                    if (!QoLValSet.treeFastGrow.val) return currentHeight;
+                    return ComputeAdaptiveTreeHeight(x, groundY, 25);
+                });
+            }
+        }
+
+        private static void Hook_GrowTreeWithSettings_IL(ILContext il)
+        {
+            var cursor = new ILCursor(il);
+
+            // 1. 拦截最终高度汇聚点：覆盖 errorWorld 分支，针对宝石树自适应锁定为 24 格
+            // 原版对应: int num4 = num3 + settings.TreeTopPaddingNeeded; 即 ldloc.s V_5; ldarg.2; ldfld TreeTopPaddingNeeded; add; stloc.s V_6;
+            if (cursor.TryGotoNext(MoveType.Before,
+                instr => instr.MatchLdloc(5) || instr.OpCode == Mono.Cecil.Cil.OpCodes.Ldloc_S,
+                instr => instr.MatchLdarg(2),
+                instr => instr.MatchLdfld(out var field) && field.Name == "TreeTopPaddingNeeded",
+                instr => instr.MatchAdd(),
+                instr => instr.MatchStloc(6) || instr.OpCode == Mono.Cecil.Cil.OpCodes.Stloc_S))
+            {
+                cursor.Index++; // 移至 ldloc.s V_5 之后，此时栈顶是 num3 (基础树高)
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldarg_0); // checkedX
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldloc_0); // num (groundY)
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Ldarg_2); // settings (struct)
+                cursor.EmitDelegate<Func<int, int, int, WorldGen.GrowTreeSettings, int>>((currentHeight, x, groundY, settings) =>
+                {
+                    if (!QoLValSet.treeFastGrow.val) return currentHeight;
+                    // 宝石树 (583~589) 拉高至 24 格超高发光宝石水晶树
+                    if (settings.TreeTileType >= 583 && settings.TreeTileType <= 589)
+                    {
+                        return ComputeAdaptiveTreeHeight(x, groundY, 24);
+                    }
+                    // 灰烬树/樱花/黄柳保持 12 格
+                    return ComputeAdaptiveTreeHeight(x, groundY, 12);
+                });
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Dup);
+                cursor.Emit(Mono.Cecil.Cil.OpCodes.Stloc_S, il.Body.Variables[5]);
+            }
+
+            // 2. 100% 饱满宝石水晶树冠与灰烬树冠生成：彻底杜绝原版 1/13 (7.7%) 稀有秃顶断头木桩
+            // 原版对应: if (genRand.Next(13) != 0) 即指令 1211~1216 处 frameY = 176 后的 Next(13)
+            cursor.Index = 0;
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchLdcI4(176),
+                instr => instr.MatchStfld(out var field) && field.Name == "frameY",
+                instr => instr.MatchCall(out var getRand) && getRand.Name == "get_genRand",
+                instr => instr.MatchLdcI4(13),
+                instr => instr.MatchCallvirt(out var nextMethod) && nextMethod.Name == "Next"))
+            {
+                cursor.EmitDelegate<Func<int, int>>(randVal => QoLValSet.treeFastGrow.val ? 1 : randVal);
+            }
+        }
+
+        private static void Hook_GrowUndergroundTree_IL(ILContext il)
+        {
+            var cursor = new ILCursor(il);
+            // 地下丛林树 100% 饱满树冠：彻底杜绝原版 1/8 秃顶断桩（指令 1429~1434）
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchLdcI4(176),
+                instr => instr.MatchStfld(out var field) && field.Name == "frameY",
+                instr => instr.MatchCall(out var getRand) && getRand.Name == "get_genRand",
+                instr => instr.MatchLdcI4(8),
+                instr => instr.MatchCallvirt(out var nextMethod) && nextMethod.Name == "Next"))
+            {
+                cursor.EmitDelegate<Func<int, int>>(randVal => QoLValSet.treeFastGrow.val ? 1 : randVal);
             }
         }
 
         private static void Hook_GrowEpicTree_IL(ILContext il)
         {
             var cursor = new ILCursor(il);
-            // 原版 WorldGen.GrowEpicTree: int num2 = genRand.Next(20, 30);
-            // 将随机下限 20 替换为 29，锁定长成为最高 29 格
-            if (cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcI4(20)))
+            // 醉酒巨树 100% 饱满树冠：彻底杜绝原版 1/13 秃顶断桩（指令 1481~1486）
+            if (cursor.TryGotoNext(MoveType.After,
+                instr => instr.MatchLdcI4(176),
+                instr => instr.MatchStfld(out var field) && field.Name == "frameY",
+                instr => instr.MatchCall(out var getRand) && getRand.Name == "get_genRand",
+                instr => instr.MatchLdcI4(13),
+                instr => instr.MatchCallvirt(out var nextMethod) && nextMethod.Name == "Next"))
             {
-                cursor.EmitDelegate<Func<int, int>>(min => QoLValSet.treeFastGrow.val ? 29 : min);
+                cursor.EmitDelegate<Func<int, int>>(randVal => QoLValSet.treeFastGrow.val ? 1 : randVal);
             }
+        }
+
+        private static bool Hook_GrowShroom(On_WorldGen.orig_GrowShroom orig, int i, int y)
+        {
+            if (!QoLValSet.treeFastGrow.val)
+            {
+                return orig(i, y);
+            }
+
+            // 边界基础安全校验
+            if (i < 5 || i >= Main.maxTilesX - 5 || y < 35 || y >= Main.maxTilesY - 5)
+            {
+                return false;
+            }
+
+            // 1. 岩浆阻断检查
+            if (Main.tile[i - 1, y - 1].anyLava() || Main.tile[i, y - 1].anyLava() || Main.tile[i + 1, y - 1].anyLava()) return false;
+
+            // 2. 基座物块与背景墙检查（左右与中心必须为发光蘑菇草皮 70，上方无实体墙且无半砖/斜坡）
+            Tile baseTile = Main.tile[i, y];
+            if (baseTile == null || !baseTile.nactive() || baseTile.type != TileID.MushroomGrass || baseTile.halfBrick() || baseTile.slope() != 0)
+            {
+                return false;
+            }
+            if (Main.tile[i, y - 1].wall != 0)
+            {
+                return false;
+            }
+            Tile leftTile = Main.tile[i - 1, y];
+            Tile rightTile = Main.tile[i + 1, y];
+            if (leftTile == null || !leftTile.active() || leftTile.type != TileID.MushroomGrass ||
+                rightTile == null || !rightTile.active() || rightTile.type != TileID.MushroomGrass)
+            {
+                return false;
+            }
+
+            // 4. 自适应测高：目标 24 格超高发光蘑菇树，向上探测实心方块避让天花板与建筑
+            int targetHeight = 24;
+            int adaptiveHeight = ComputeAdaptiveTreeHeight(i, y, targetHeight);
+            if (adaptiveHeight < 5 || (y - adaptiveHeight - 4 < 5))
+            {
+                return false; // 空间严重不足，无法成树
+            }
+
+            // 5. 空间净空检查（EmptyTileCheck）：
+            // 顶部伞盖需要左右各 2 格空间（i - 2 到 i + 2），高度为伞盖区域 (y - adaptiveHeight - 3 到 y - adaptiveHeight)
+            // 树干通道需要左右各 1 格空间（i - 1 到 i + 1），高度为树干区域 (y - adaptiveHeight + 1 到 y - 1)
+            if (!WorldGen.EmptyTileCheck(i - 2, i + 2, y - adaptiveHeight - 3, y - adaptiveHeight, TileID.MushroomPlants))
+            {
+                return false;
+            }
+            if (!WorldGen.EmptyTileCheck(i - 1, i + 1, y - adaptiveHeight + 1, y - 1, TileID.MushroomPlants))
+            {
+                return false;
+            }
+
+            // 6. 生成 24 格（或自适应高度）发光蘑菇树树干
+            int num = adaptiveHeight;
+            for (int j = y - num; j < y; j++)
+            {
+                Tile trunkTile = Main.tile[i, j];
+                trunkTile.active(true);
+                trunkTile.type = TileID.MushroomTrees;
+                int style = Main.rand.Next(3);
+                trunkTile.frameX = 0;
+                trunkTile.frameY = (short)(style * 18);
+            }
+
+            // 树干顶部（frameX = 36 触发游戏绘制巨型发光蘑菇伞盖）
+            int topStyle = Main.rand.Next(3);
+            Tile topTile = Main.tile[i, y - num];
+            topTile.frameX = 36;
+            topTile.frameY = (short)(topStyle * 18);
+
+            // 刷新周围图元帧与网络同步
+            WorldGen.RangeFrame(i - 2, y - num - 1, i + 2, y + 1);
+            if (Main.netMode == 2)
+            {
+                NetMessage.SendTileSquare(-1, i - 1, y - num, 3, num + 1);
+            }
+            return true;
         }
 
         private static void Hook_ShakeTree(On_WorldGen.orig_ShakeTree orig, int i, int j)
