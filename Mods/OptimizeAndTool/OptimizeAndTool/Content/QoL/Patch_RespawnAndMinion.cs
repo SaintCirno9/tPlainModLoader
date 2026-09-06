@@ -113,6 +113,11 @@ namespace OptimizeAndTool.Content.QoL
             {
                 MinionMemoryTracker.OnEnterWorld();
             }
+
+            public override void OnLeaveWorld()
+            {
+                MinionMemoryTracker.ResetMemory();
+            }
         }
     }
 }

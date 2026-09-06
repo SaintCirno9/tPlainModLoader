@@ -47,6 +47,8 @@ namespace OptimizeAndTool.Content.QoL
 
         static MinionMemoryTracker()
         {
+            ModItemSidecarEngine.OnResetContainers += ResetMemory;
+
             ModItemSidecarEngine.OnCollectPlayerSidecarData += (player, data) =>
             {
                 if (player == null || data == null) return;
@@ -67,6 +69,21 @@ namespace OptimizeAndTool.Content.QoL
                     }
                 }
             };
+        }
+
+        /// <summary>
+        /// 彻底清空内存中的仆从记忆缓存与重召标记（角色切换、退出世界或新建角色时调用）
+        /// </summary>
+        public static void ResetMemory()
+        {
+            lock (_lock)
+            {
+                _activeMemory.Clear();
+                _currentLoadedPlayerName = null;
+                _isDirty = false;
+                _aliveFrames = 0;
+                _needsResummon = false;
+            }
         }
 
         /// <summary>
@@ -332,6 +349,22 @@ namespace OptimizeAndTool.Content.QoL
             if (_aliveFrames >= 120 && !_needsResummon && _aliveFrames % 30 == 0)
             {
                 SyncActiveMinions(player);
+            }
+
+            // 哨兵永久存在：锁定当前本地玩家拥有的所有哨兵剩余存活时间，使其如常驻召唤物般永久存在（受哨兵上限顶替）
+            if (QoLValSet.infiniteSentry.val)
+            {
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p != null && p.active && p.sentry && p.owner == player.whoAmI)
+                    {
+                        if (p.timeLeft < 36000)
+                        {
+                            p.timeLeft = 36000;
+                        }
+                    }
+                }
             }
         }
 
@@ -610,10 +643,12 @@ namespace OptimizeAndTool.Content.QoL
         public static Item FindPlayerItem(Player player, int itemId)
         {
             if (player == null || player.inventory == null || itemId <= 0) return null;
-            for (int i = 0; i < player.inventory.Length; i++)
+            // 严格检索基础背包（0~49 格：0~9快捷栏 + 10~49主背包）
+            int maxSlots = Math.Min(50, player.inventory.Length);
+            for (int i = 0; i < maxSlots; i++)
             {
                 Item it = player.inventory[i];
-                if (it != null && it.type == itemId)
+                if (it != null && it.stack > 0 && it.type == itemId)
                 {
                     return it;
                 }
@@ -641,7 +676,7 @@ namespace OptimizeAndTool.Content.QoL
         }
 
         /// <summary>
-        /// 执行批量重新召唤（纯记忆 + 优先级截断 + 主仆从补齐上限 + 哨兵上限约束）
+        /// 执行批量重新召唤（严格持杖校验 + 缺失记忆剔除 + 优先级截断 + 主仆从补齐上限 + 哨兵上限约束）
         /// </summary>
         public static void ExecuteResummon(Player player)
         {
@@ -650,6 +685,34 @@ namespace OptimizeAndTool.Content.QoL
             List<MinionEntry> snapshot;
             lock (_lock)
             {
+                if (_activeMemory == null || _activeMemory.Count == 0) return;
+
+                // 严格校验背包持杖：基础背包（50格）未持有该武器，立即从记忆中剔除并写盘
+                var validMemory = new List<MinionEntry>();
+                bool memoryChanged = false;
+
+                for (int i = 0; i < _activeMemory.Count; i++)
+                {
+                    var entry = _activeMemory[i];
+                    if (entry == null || entry.Count <= 0) continue;
+
+                    if (FindPlayerItem(player, entry.ItemId) != null)
+                    {
+                        validMemory.Add(entry);
+                    }
+                    else
+                    {
+                        memoryChanged = true;
+                    }
+                }
+
+                if (memoryChanged)
+                {
+                    _activeMemory = validMemory;
+                    _isDirty = true;
+                    SaveForPlayer(player, force: true);
+                }
+
                 if (_activeMemory == null || _activeMemory.Count == 0) return;
                 snapshot = new List<MinionEntry>(_activeMemory);
             }
