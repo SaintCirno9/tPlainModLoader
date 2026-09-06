@@ -332,7 +332,7 @@ namespace OptimizeAndTool.Content.Storage.Core
             {
                 (BagItemCategory.All, "全部物品", "Images/Item_2712"),
                 (BagItemCategory.Weapon, "武器（近战/远程/魔法/召唤）", "Images/Item_3507"),
-                (BagItemCategory.Tool, "工具（镐/斧/锤/钓竿/扳手等）", "Images/Item_3509"),
+                (BagItemCategory.Tool, "工具与实用（镐斧锤/钓竿/水桶/种子/传送等）", "Images/Item_3509"),
                 (BagItemCategory.Armor, "防具（头盔/胸甲/护腿）", "Images/Item_895"),
                 (BagItemCategory.Accessory, "饰品（配饰/坐骑/宠物/钩爪）", "Images/Item_54"),
                 (BagItemCategory.VanityDye, "时装与染料（外观衣物/各色染料）", "Images/Item_2873"),

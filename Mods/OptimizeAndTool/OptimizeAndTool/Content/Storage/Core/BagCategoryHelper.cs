@@ -55,32 +55,185 @@ namespace OptimizeAndTool.Content.Storage.Core
     public static class BagCategoryHelper
     {
         /// <summary>
-        /// 判定物品是否为工具（镐/斧/锤/钓竿/扳手/剪线钳/蓝图/促动魔杖/机械透镜/捕虫网/喷漆工具等）
+        /// 判定物品是否为水桶或吸水海绵（空水桶、各类液体桶、无底桶系列、吸水海绵系列）
+        /// </summary>
+        public static bool IsLiquidToolOrSponge(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            int t = item.type;
+            if (t == ItemID.EmptyBucket || t == ItemID.WaterBucket || t == ItemID.LavaBucket || t == ItemID.HoneyBucket ||
+                t == ItemID.BottomlessBucket || t == ItemID.BottomlessLavaBucket || t == ItemID.BottomlessHoneyBucket || t == ItemID.BottomlessShimmerBucket ||
+                t == ItemID.SuperAbsorbantSponge || t == ItemID.LavaAbsorbantSponge || t == ItemID.HoneyAbsorbantSponge || t == ItemID.UltraAbsorbantSponge)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 判定物品是否为种植与园艺道具（草种、草药种子、橡实、宝石果、南瓜种子、肥料，严格排除吹管弹药 Seed）
+        /// </summary>
+        public static bool IsPlantingSeedOrGardening(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            // 严格排除普通吹管弹药（ItemID.Seed = 262）
+            if (item.type == ItemID.Seed) return false;
+
+            int t = item.type;
+
+            // 1. 常见农艺、树种与肥料白名单
+            if (t == ItemID.Acorn || t == ItemID.PumpkinSeed || t == ItemID.Fertilizer ||
+                t == ItemID.GemTreeAmethystSeed || t == ItemID.GemTreeTopazSeed || t == ItemID.GemTreeSapphireSeed ||
+                t == ItemID.GemTreeEmeraldSeed || t == ItemID.GemTreeRubySeed || t == ItemID.GemTreeDiamondSeed || t == ItemID.GemTreeAmberSeed)
+            {
+                return true;
+            }
+
+            // 2. 原版环境草种白名单
+            if (t == ItemID.GrassSeeds || t == ItemID.CorruptSeeds || t == ItemID.CrimsonSeeds ||
+                t == ItemID.HallowedSeeds || t == ItemID.JungleGrassSeeds || t == ItemID.MushroomGrassSeeds ||
+                t == ItemID.AshGrassSeeds)
+            {
+                return true;
+            }
+
+            // 3. 7 大原版草药种子白名单
+            if (t == ItemID.DaybloomSeeds || t == ItemID.MoonglowSeeds || t == ItemID.BlinkrootSeeds ||
+                t == ItemID.DeathweedSeeds || t == ItemID.WaterleafSeeds || t == ItemID.FireblossomSeeds ||
+                t == ItemID.ShiverthornSeeds)
+            {
+                return true;
+            }
+
+            // 4. 通用种植属性与模组植物种子泛化判定（排除具有弹药属性的物品）
+            if (item.ammo == AmmoID.None)
+            {
+                if (item.createTile == TileID.ImmatureHerbs ||
+                    item.createTile == TileID.Saplings ||
+                    item.createTile == TileID.GemSaplings ||
+                    item.createTile == TileID.VanityTreeSakuraSaplings ||
+                    item.createTile == TileID.VanityTreeWillowSaplings)
+                {
+                    return true;
+                }
+
+                if (item.Name.EndsWith("Seed") || item.Name.EndsWith("Seeds") || item.Name.EndsWith("Acorn"))
+                {
+                    return true;
+                }
+
+                string locName = Lang.GetItemNameValue(item.type);
+                if (!string.IsNullOrEmpty(locName) && (locName.EndsWith("种子") || locName.EndsWith("草种") || locName.EndsWith("橡实")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 判定物品是否为传送、位移与便携存取实用道具（魔镜/手机/贝壳电话/海螺/混沌杖/传送枪/钱币槽/虚空袋等）
+        /// </summary>
+        public static bool IsTeleportOrStorageUtility(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            int t = item.type;
+            if (t == ItemID.MagicMirror || t == ItemID.IceMirror ||
+                t == ItemID.CellPhone ||
+                t == ItemID.Shellphone || t == ItemID.ShellphoneSpawn || t == ItemID.ShellphoneOcean || t == ItemID.ShellphoneHell ||
+                t == ItemID.MagicConch || t == ItemID.DemonConch ||
+                t == ItemID.RodofDiscord || t == ItemID.RodOfHarmony ||
+                t == ItemID.PortalGun ||
+                t == ItemID.MoneyTrough || t == ItemID.VoidLens || t == ItemID.ClosedVoidBag)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 判定物品是否为环境改造或建筑放置魔杖（环境改造枪/泰拉改造枪/生命木魔杖/树叶魔杖/蜂巢魔杖/红木魔杖/骨头魔杖）
+        /// </summary>
+        public static bool IsTerraformOrPlacingWand(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            int t = item.type;
+            if (t == ItemID.Clentaminator || t == ItemID.Clentaminator2 ||
+                t == ItemID.LeafWand || t == ItemID.LivingWoodWand || t == ItemID.HiveWand ||
+                t == ItemID.BoneWand || t == ItemID.LivingMahoganyWand || t == ItemID.LivingMahoganyLeafWand)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 判定物品是否为电路与机械施工耗材（导线、促动器）
+        /// </summary>
+        public static bool IsWiringSupply(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            int t = item.type;
+            return t == ItemID.Wire || t == ItemID.ActuationRod || t == ItemID.Actuator;
+        }
+
+        /// <summary>
+        /// 判定物品是否为工具与实用功能道具（镐/斧/锤/钓竿/扳手/剪线钳/蓝图/捕虫网/喷漆/水桶/海绵/种植种子/传送道具/环境改造枪/放置魔杖/电路耗材等）
         /// </summary>
         public static bool IsTool(Item item)
         {
             if (item == null || item.IsAir) return false;
 
+            // 1. 传统工装装备（镐、斧、锤、钓竿）
             if (item.pick > 0 || item.axe > 0 || item.hammer > 0 || item.fishingPole > 0)
                 return true;
 
             int t = item.type;
-            // 扳手系列（红/蓝/绿/黄/多彩扳手）、剪线钳、宏伟蓝图 (WireKite)、促动魔杖
+            // 2. 扳手系列（红/蓝/绿/黄/多彩扳手）、剪线钳、宏伟蓝图 (WireKite)、促动魔杖
             if (t == ItemID.Wrench || t == ItemID.BlueWrench || t == ItemID.GreenWrench || t == ItemID.YellowWrench ||
                 t == ItemID.MulticolorWrench || t == ItemID.WireCutter || t == ItemID.WireKite || t == ItemID.ActuationRod)
                 return true;
 
-            // 施工与电线辅助工具（机械透镜、便携式水泥搅拌机、标尺、激光标尺等）
+            // 3. 施工与电线辅助工具（机械透镜、便携式水泥搅拌机、标尺、激光标尺等）
             if (t == ItemID.MechanicalLens || t == ItemID.PortableCementMixer || t == ItemID.Ruler || t == ItemID.LaserRuler)
                 return true;
 
-            // 捕虫网全系列
+            // 4. 捕虫网全系列
             if (t == ItemID.BugNet || t == ItemID.GoldenBugNet || t == ItemID.FireproofBugNet)
                 return true;
 
-            // 喷漆与漆铲工具全系列
+            // 5. 喷漆与漆铲工具全系列
             if (t == ItemID.Paintbrush || t == ItemID.PaintRoller || t == ItemID.PaintScraper ||
                 t == ItemID.SpectrePaintbrush || t == ItemID.SpectrePaintRoller || t == ItemID.SpectrePaintScraper)
+                return true;
+
+            // 6. 流体与汲取工具（水桶、无底桶、吸水海绵）
+            if (IsLiquidToolOrSponge(item))
+                return true;
+
+            // 7. 种植与园艺道具（草种、药草种子、橡实、树种、南瓜种子、肥料）
+            if (IsPlantingSeedOrGardening(item))
+                return true;
+
+            // 8. 传送、位移与便携存取实用道具（魔镜、手机、海螺、混沌杖、传送枪、钱币槽、虚空袋）
+            if (IsTeleportOrStorageUtility(item))
+                return true;
+
+            // 9. 环境改造与建造放置魔杖（环境改造枪、泰拉改造枪、生命木魔杖等）
+            if (IsTerraformOrPlacingWand(item))
+                return true;
+
+            // 10. 电路与机械施工耗材（导线、促动器）
+            if (IsWiringSupply(item))
                 return true;
 
             return false;
