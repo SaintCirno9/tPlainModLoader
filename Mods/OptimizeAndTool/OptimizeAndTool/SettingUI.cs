@@ -315,6 +315,8 @@ namespace OptimizeAndTool
             public float BannerRequirementMult = 1f;
             [ConfigBind(typeof(Content.QoL.BannerAndBestiary), nameof(Content.QoL.BannerAndBestiary.EnableBestiaryQuickUnlock))]
             public bool BestiaryQuickUnlock = false;
+            [ConfigBind(typeof(Content.QoL.BannerAndBestiary), nameof(Content.QoL.BannerAndBestiary.EnableAutoCraftBanners))]
+            public bool AutoCraftBanners = true;
 
             // 史莱姆与熔岩 (QoL.SlimeAndLava)
             [ConfigBind(typeof(Content.QoL.SlimeAndLava), nameof(Content.QoL.SlimeAndLava.EnableSlimeExDrop))]

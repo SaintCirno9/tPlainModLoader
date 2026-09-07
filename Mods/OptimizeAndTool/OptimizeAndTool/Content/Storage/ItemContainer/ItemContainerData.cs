@@ -217,7 +217,7 @@ namespace OptimizeAndTool.Content.Storage.ItemContainer
         public virtual void EnsureTrailingEmptySlots(int trailingCount = 10) { }
         public virtual void ExpandCapacity(int addedCount) { }
 
-        public IEnumerable<BagToolbarButton> GetCustomToolbarButtons()
+        public virtual IEnumerable<BagToolbarButton> GetCustomToolbarButtons()
         {
             yield return new BagToolbarButton(
                 () => $"拾取时自动吸入收纳: {(AutoStorage ? "[开启]" : "[关闭]")}",
