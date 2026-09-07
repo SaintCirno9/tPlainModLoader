@@ -83,6 +83,7 @@ namespace OptimizeAndTool.Content.QoL
                 _isDirty = false;
                 _aliveFrames = 0;
                 _needsResummon = false;
+                SentryQueueHooks.ResetQueue();
             }
         }
 
