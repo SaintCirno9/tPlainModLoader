@@ -1,4 +1,5 @@
 using System;
+using Terraria.ID;
 
 namespace FargoItems.Content.Logic
 {
@@ -14,6 +15,7 @@ namespace FargoItems.Content.Logic
         public int DoorStyle { get; set; }
         public int ChairStyle { get; set; }
         public int TableStyle { get; set; }
+        public int TableTileType { get; set; } = TileID.Tables;
         public int TorchStyle { get; set; }
     }
 
@@ -50,6 +52,7 @@ namespace FargoItems.Content.Logic
 
         /// <summary>
         /// 解析环境生物群落材质与家具主题
+        /// 优先级：地狱 -> 太空 -> 墓地 -> 发光蘑菇 -> 神圣 -> 猩红 -> 腐化 -> 丛林 -> 雪原 -> 沙漠 -> 海滩 -> 微光/以太 -> 森林
         /// </summary>
         public static AutoHouseTheme ResolveTheme(
             bool isUnderworld,
@@ -61,130 +64,155 @@ namespace FargoItems.Content.Logic
             bool isJungle,
             bool isSnow,
             bool isDesert,
-            bool isBeach)
+            bool isBeach,
+            bool isGraveyard = false,
+            bool isShimmer = false)
         {
             var theme = new AutoHouseTheme();
 
             if (isUnderworld)
             {
                 theme.BiomeName = "地狱 (Underworld)";
-                theme.WallType = 14;      // WallID.ObsidianBrick
-                theme.TileType = 75;      // TileID.ObsidianBrick
+                theme.WallType = WallID.ObsidianBrick;      // 20 (安全黑曜石砖墙)
+                theme.TileType = TileID.ObsidianBrick;      // 75
                 theme.PlatformStyle = 13;
                 theme.DoorStyle = 19;
                 theme.ChairStyle = 16;
                 theme.TableStyle = 13;
-                theme.TorchStyle = 7;
+                theme.TorchStyle = TorchID.Demon;           // 7
             }
             else if (isSky)
             {
                 theme.BiomeName = "太空/天岛 (Sky)";
-                theme.WallType = 82;      // WallID.DiscWall
-                theme.TileType = 189;     // TileID.Sunplate
+                theme.WallType = WallID.DiscWall;           // 82
+                theme.TileType = TileID.Sunplate;           // 202
                 theme.PlatformStyle = 22;
-                theme.DoorStyle = 27;
-                theme.ChairStyle = 24;
+                theme.DoorStyle = 9;
+                theme.ChairStyle = 10;
+                theme.TableStyle = 7;
+                theme.TorchStyle = TorchID.Torch;           // 0
+            }
+            else if (isGraveyard)
+            {
+                theme.BiomeName = "墓地 (Graveyard)";
+                theme.WallType = WallID.SpookyWood;         // 115
+                theme.TileType = TileID.SpookyWood;         // 253
+                theme.PlatformStyle = 16;
+                theme.DoorStyle = 25;
+                theme.ChairStyle = 25;
                 theme.TableStyle = 22;
-                theme.TorchStyle = 18;
+                theme.TorchStyle = TorchID.Bone;            // 13
             }
             else if (isGlowshroom)
             {
                 theme.BiomeName = "发光蘑菇地 (Glowshroom)";
-                theme.WallType = 74;      // WallID.Mushroom
-                theme.TileType = 190;     // TileID.MushroomBlock
+                theme.WallType = WallID.Mushroom;           // 74
+                theme.TileType = TileID.MushroomBlock;      // 190
                 theme.PlatformStyle = 18;
-                theme.DoorStyle = 20;
-                theme.ChairStyle = 18;
+                theme.DoorStyle = 6;
+                theme.ChairStyle = 9;
                 theme.TableStyle = 27;
-                theme.TorchStyle = 20;
+                theme.TorchStyle = TorchID.Mushroom;        // 22
             }
             else if (isHallow)
             {
                 theme.BiomeName = "神圣之地 (Hallow)";
-                theme.WallType = 28;      // WallID.Pearlwood
-                theme.TileType = 171;     // TileID.Pearlwood
+                theme.WallType = WallID.Pearlwood;          // 43
+                theme.TileType = TileID.Pearlwood;          // 159
                 theme.PlatformStyle = 3;
-                theme.DoorStyle = 4;
+                theme.DoorStyle = 3;
                 theme.ChairStyle = 4;
-                theme.TableStyle = 4;
-                theme.TorchStyle = 21;
+                theme.TableStyle = 3;
+                theme.TorchStyle = TorchID.Hallowed;        // 20
             }
             else if (isCrimson)
             {
                 theme.BiomeName = "猩红之地 (Crimson)";
-                theme.WallType = 81;      // WallID.Shadewood
-                theme.TileType = 226;     // TileID.Shadewood
+                theme.WallType = WallID.Shadewood;          // 85
+                theme.TileType = TileID.Shadewood;          // 208
                 theme.PlatformStyle = 5;
-                theme.DoorStyle = 6;
-                theme.ChairStyle = 6;
-                theme.TableStyle = 5;
-                theme.TorchStyle = 14;
+                theme.DoorStyle = 10;
+                theme.ChairStyle = 11;
+                theme.TableStyle = 8;
+                theme.TorchStyle = TorchID.Crimson;         // 19
             }
             else if (isCorrupt)
             {
                 theme.BiomeName = "腐化之地 (Corrupt)";
-                theme.WallType = 3;       // WallID.Ebonwood
-                theme.TileType = 152;     // TileID.Ebonwood
+                theme.WallType = WallID.Ebonwood;           // 41
+                theme.TileType = TileID.Ebonwood;           // 157
                 theme.PlatformStyle = 1;
-                theme.DoorStyle = 2;
+                theme.DoorStyle = 1;
                 theme.ChairStyle = 2;
-                theme.TableStyle = 2;
-                theme.TorchStyle = 13;
+                theme.TableStyle = 1;
+                theme.TorchStyle = TorchID.Corrupt;         // 18
             }
             else if (isJungle)
             {
                 theme.BiomeName = "丛林 (Jungle)";
-                theme.WallType = 27;      // WallID.RichMaogany
-                theme.TileType = 151;     // TileID.RichMahogany
+                theme.WallType = WallID.RichMaogany;        // 42
+                theme.TileType = TileID.RichMahogany;       // 158
                 theme.PlatformStyle = 2;
-                theme.DoorStyle = 3;
+                theme.DoorStyle = 2;
                 theme.ChairStyle = 3;
-                theme.TableStyle = 3;
-                theme.TorchStyle = 19;
+                theme.TableStyle = 2;
+                theme.TorchStyle = TorchID.Jungle;          // 21
             }
             else if (isSnow)
             {
                 theme.BiomeName = "雪原 (Snow)";
-                theme.WallType = 80;      // WallID.BorealWood
-                theme.TileType = 225;     // TileID.BorealWood
+                theme.WallType = WallID.BorealWood;         // 149
+                theme.TileType = TileID.BorealWood;         // 321
                 theme.PlatformStyle = 19;
-                theme.DoorStyle = 24;
-                theme.ChairStyle = 20;
-                theme.TableStyle = 19;
-                theme.TorchStyle = 9;
+                theme.DoorStyle = 30;
+                theme.ChairStyle = 30;
+                theme.TableStyle = 28;
+                theme.TorchStyle = TorchID.Ice;             // 9
             }
             else if (isDesert && !isBeach)
             {
                 theme.BiomeName = "沙漠 (Desert)";
-                theme.WallType = 79;      // WallID.Cactus
-                theme.TileType = 224;     // TileID.CactusBlock
+                theme.WallType = WallID.Cactus;             // 72
+                theme.TileType = TileID.CactusBlock;        // 188
                 theme.PlatformStyle = 25;
-                theme.DoorStyle = 7;
-                theme.ChairStyle = 7;
-                theme.TableStyle = 6;
-                theme.TorchStyle = 15;
+                theme.DoorStyle = 4;
+                theme.ChairStyle = 6;
+                theme.TableStyle = 30;
+                theme.TorchStyle = TorchID.Desert;          // 16
             }
             else if (isBeach)
             {
                 theme.BiomeName = "海滩 (Beach)";
-                theme.WallType = 78;      // WallID.PalmWood
-                theme.TileType = 223;     // TileID.PalmWood
+                theme.WallType = WallID.PalmWood;           // 151
+                theme.TileType = TileID.PalmWood;           // 322
                 theme.PlatformStyle = 17;
-                theme.DoorStyle = 21;
-                theme.ChairStyle = 19;
-                theme.TableStyle = 17;
-                theme.TorchStyle = 18;
+                theme.DoorStyle = 29;
+                theme.ChairStyle = 29;
+                theme.TableStyle = 26;
+                theme.TorchStyle = TorchID.Coral;           // 17
+            }
+            else if (isShimmer)
+            {
+                theme.BiomeName = "微光/以太 (Shimmer)";
+                theme.WallType = WallID.ShimmerBrickWall;   // 322
+                theme.TileType = TileID.ShimmerBrick;       // 667
+                theme.PlatformStyle = 50;
+                theme.DoorStyle = 49;
+                theme.ChairStyle = 48;
+                theme.TableTileType = TileID.Tables2;       // 469
+                theme.TableStyle = 12;
+                theme.TorchStyle = TorchID.Shimmer;         // 23
             }
             else
             {
                 theme.BiomeName = "森林 (Forest)";
-                theme.WallType = 4;       // WallID.Wood
-                theme.TileType = 30;      // TileID.WoodBlock
+                theme.WallType = WallID.Wood;               // 4
+                theme.TileType = TileID.WoodBlock;          // 30
                 theme.PlatformStyle = 0;
                 theme.DoorStyle = 0;
                 theme.ChairStyle = 0;
                 theme.TableStyle = 0;
-                theme.TorchStyle = 0;
+                theme.TorchStyle = TorchID.Torch;           // 0
             }
 
             return theme;

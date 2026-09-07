@@ -39,7 +39,9 @@ namespace FargoItems.Content.Projectiles.Explosives
                 player.ZoneJungle,
                 player.ZoneSnow,
                 player.ZoneDesert,
-                player.ZoneBeach);
+                player.ZoneBeach,
+                player.ZoneGraveyard,
+                player.ZoneShimmer);
 
             wallType = theme.WallType;
             tileType = theme.TileType;
@@ -47,7 +49,7 @@ namespace FargoItems.Content.Projectiles.Explosives
             biomeName = theme.BiomeName;
         }
 
-        public static void GetFurniture(Player player, Vector2 position, out int doorStyle, out int chairStyle, out int tableStyle, out int torchStyle)
+        public static void GetFurniture(Player player, Vector2 position, out int doorStyle, out int chairStyle, out int tableStyle, out int torchStyle, out int tableTileType)
         {
             float tileY = position.Y / 16.0f;
 
@@ -64,12 +66,20 @@ namespace FargoItems.Content.Projectiles.Explosives
                 player.ZoneJungle,
                 player.ZoneSnow,
                 player.ZoneDesert,
-                player.ZoneBeach);
+                player.ZoneBeach,
+                player.ZoneGraveyard,
+                player.ZoneShimmer);
 
             doorStyle = theme.DoorStyle;
             chairStyle = theme.ChairStyle;
             tableStyle = theme.TableStyle;
+            tableTileType = theme.TableTileType;
             torchStyle = theme.TorchStyle;
+        }
+
+        public static void GetFurniture(Player player, Vector2 position, out int doorStyle, out int chairStyle, out int tableStyle, out int torchStyle)
+        {
+            GetFurniture(player, position, out doorStyle, out chairStyle, out tableStyle, out torchStyle, out _);
         }
 
         public override void AI()
@@ -93,7 +103,7 @@ namespace FargoItems.Content.Projectiles.Explosives
             int originY = (int)(position.Y / 16.0f);
 
             GetTiles(player, position, out int wallType, out int tileType, out int platformStyle, out _, out string biomeName);
-            GetFurniture(player, position, out int doorStyle, out int chairStyle, out int tableStyle, out int torchStyle);
+            GetFurniture(player, position, out int doorStyle, out int chairStyle, out int tableStyle, out int torchStyle, out int tableTileType);
 
             logger.Info($"[AutoHouse] 正在为玩家 [{player.name}] 在坐标 ({position.X:F1}, {position.Y:F1}) [图格: {originX}, {originY}] 构建房屋... 环境: [{biomeName}], 材质: TileID={tileType}, WallID={wallType}");
 
@@ -189,7 +199,7 @@ namespace FargoItems.Content.Projectiles.Explosives
                 // 椅子面向桌子
                 WorldGen.PlaceObject(chairX, interiorFloorContactY, TileID.Chairs, mute: true, style: chairStyle, direction: side);
                 // 桌子 (2x2)
-                WorldGen.PlaceObject(tableX, interiorFloorContactY, TileID.Tables, mute: true, style: tableStyle, direction: side);
+                WorldGen.PlaceObject(tableX, interiorFloorContactY, tableTileType, mute: true, style: tableStyle, direction: side);
 
                 // 3.3 放置中心火把 (天花板下方中心)
                 int torchX = (side == 1) ? minX + 4 : maxX - 4;
