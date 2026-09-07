@@ -166,7 +166,7 @@ namespace WandsTool.Content
                 LastActiveStructureMode = StructureMode.Copy;
                 CutSourceRect = null;
                 Wand_BiomeMode = BiomeMode.None;
-                Wand_MatchFilter = false;
+                // Wand_MatchFilter（同材质/物品过滤）在 session 内内存持久化保持，关闭魔杖不强制重置，且不进行存档持久化
                 WandsPanel.BlueprintManager?.Close();
 
                 if (showMsg)

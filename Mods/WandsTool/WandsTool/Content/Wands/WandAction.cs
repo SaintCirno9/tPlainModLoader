@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent.UI;
 using Terraria.ID;
+using TPML.Content;
 using TPML.Content.Fusion;
 using TPML.Core.Diagnostics;
 
@@ -671,7 +672,10 @@ namespace WandsTool.Content
                         tile.liquid = 0;
                         WorldGen.SquareTileFrame(lt.x, lt.y, true);
                         Liquid.AddWater(lt.x, lt.y);
-                        NetMessage.sendWater(lt.x, lt.y);
+                        if (Main.netMode != NetmodeID.SinglePlayer)
+                        {
+                            NetMessage.sendWater(lt.x, lt.y);
+                        }
 
                         // 吸收水/岩浆/蜂蜜装桶（微光不可装桶，不给予无底微光桶）
                         if (ModConfig.IsConsumablesItem() && !lt.isInfinite && player != null && liquidType != 3)
@@ -687,7 +691,10 @@ namespace WandsTool.Content
                         tile.liquid = 0;
                         WorldGen.SquareTileFrame(lt.x, lt.y, true);
                         Liquid.AddWater(lt.x, lt.y);
-                        NetMessage.sendWater(lt.x, lt.y);
+                        if (Main.netMode != NetmodeID.SinglePlayer)
+                        {
+                            NetMessage.sendWater(lt.x, lt.y);
+                        }
                     }
                     break;
 
@@ -746,7 +753,10 @@ namespace WandsTool.Content
                     tile.liquid = 255;
                     WorldGen.SquareTileFrame(lt.x, lt.y, true);
                     Liquid.AddWater(lt.x, lt.y);
-                    NetMessage.sendWater(lt.x, lt.y);
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                    {
+                        NetMessage.sendWater(lt.x, lt.y);
+                    }
                     break;
             }
         }
