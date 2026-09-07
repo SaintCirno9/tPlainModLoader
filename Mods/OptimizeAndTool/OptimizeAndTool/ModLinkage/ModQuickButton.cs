@@ -23,6 +23,7 @@ namespace OptimizeAndTool.ModLinkage
         public static bool EnableBigBagBtn = true;
         public static bool EnableCreativeInventoryBtn = true;
         public static bool EnableTownNPCHomeBtn = true;
+        public static bool EnableBiomeAnalyzerBtn = true;
         public override void Loaded()
         {
             if (Main.dedServ) return;
@@ -93,6 +94,25 @@ namespace OptimizeAndTool.ModLinkage
                     OptimizeAndTool.Content.QoL.TownNPCOptimization.TeleportAllTownNPCsHome();
                 };
                 mi.Invoke(null, new object[] { "OptimizeAndTool.TownNPC.Home", ui_npcHome });
+            }
+
+            // 4. 环境分析与切换条件指南按钮
+            if (EnableBiomeAnalyzerBtn)
+            {
+                UIImage ui_biome = new UIImage(Main.Assets.Request<Texture2D>("Images/Item_4987", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+                ui_biome.Width.Pixels = 32;
+                ui_biome.Height.Pixels = 32;
+                ui_biome.ScaleToFit = true;
+                ui_biome.OnUpdate += _ =>
+                {
+                    if (ui_biome.IsMouseHovering) Main.instance.MouseText("环境分析与切换指南");
+                };
+                ui_biome.OnLeftClick += (e, s) =>
+                {
+                    SoundEngine.PlaySound(SoundID.MenuTick);
+                    Content.BiomeAnalyzer.BiomeAnalyzerManager.ToggleWindow();
+                };
+                mi.Invoke(null, new object[] { "OptimizeAndTool.BiomeAnalyzer.Switch", ui_biome });
             }
         }
     }

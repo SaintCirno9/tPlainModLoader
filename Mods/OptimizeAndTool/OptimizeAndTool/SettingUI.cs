@@ -180,6 +180,10 @@ namespace OptimizeAndTool
             public float? BigBagPosY = null;
             public float? BigBagWidth = null;
             public float? BigBagHeight = null;
+            public float? BiomeAnalyzerPosX = null;
+            public float? BiomeAnalyzerPosY = null;
+            public float? BiomeTrackerHUDPosX = null;
+            public float? BiomeTrackerHUDPosY = null;
 
             // 扩展存储：饰品箱
             public bool AccessoryBox = true;
@@ -408,6 +412,10 @@ namespace OptimizeAndTool
         public static float? BigBagPosY { get; set; } = null;
         public static float? BigBagWidth { get; set; } = null;
         public static float? BigBagHeight { get; set; } = null;
+        public static float? BiomeAnalyzerPosX { get; set; } = null;
+        public static float? BiomeAnalyzerPosY { get; set; } = null;
+        public static float? BiomeTrackerHUDPosX { get; set; } = null;
+        public static float? BiomeTrackerHUDPosY { get; set; } = null;
 
         public static void SaveSetting()
         {
@@ -436,6 +444,24 @@ namespace OptimizeAndTool
             BigBagPosY = data.BigBagPosY;
             BigBagWidth = data.BigBagWidth;
             BigBagHeight = data.BigBagHeight;
+            BiomeAnalyzerPosX = data.BiomeAnalyzerPosX;
+            BiomeAnalyzerPosY = data.BiomeAnalyzerPosY;
+            // 兼容纠正：旧版本初始偏右偏移保存的 474/209 纠正为空，让其默认自动走屏幕严格居中
+            if (BiomeAnalyzerPosX.HasValue && Math.Abs(BiomeAnalyzerPosX.Value - 474f) < 2f &&
+                BiomeAnalyzerPosY.HasValue && Math.Abs(BiomeAnalyzerPosY.Value - 209f) < 2f)
+            {
+                BiomeAnalyzerPosX = null;
+                BiomeAnalyzerPosY = null;
+            }
+            BiomeTrackerHUDPosX = data.BiomeTrackerHUDPosX;
+            BiomeTrackerHUDPosY = data.BiomeTrackerHUDPosY;
+            // 兼容纠正：旧版本死锁在左上角危险区域的微缩小条纠正为空
+            if (BiomeTrackerHUDPosX.HasValue && BiomeTrackerHUDPosY.HasValue &&
+                BiomeTrackerHUDPosX.Value < 50f && BiomeTrackerHUDPosY.Value < 120f)
+            {
+                BiomeTrackerHUDPosX = null;
+                BiomeTrackerHUDPosY = null;
+            }
         }
 
         public override object GetSaveData()
@@ -446,6 +472,10 @@ namespace OptimizeAndTool
                 BigBagPosY = BigBagPosY,
                 BigBagWidth = BigBagWidth,
                 BigBagHeight = BigBagHeight,
+                BiomeAnalyzerPosX = BiomeAnalyzerPosX,
+                BiomeAnalyzerPosY = BiomeAnalyzerPosY,
+                BiomeTrackerHUDPosX = BiomeTrackerHUDPosX,
+                BiomeTrackerHUDPosY = BiomeTrackerHUDPosY,
                 AccessoryBox = true,
                 InfiniteBuffBlacklist = InfiniteBuffStorage.ExportBlacklist(),
                 InfiniteBuffFavorites = InfiniteBuffStorage.ExportFavorites(),

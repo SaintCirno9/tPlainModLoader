@@ -43,6 +43,7 @@ namespace OptimizeAndTool
             CreativeInventoryKeybind.Initialize();
             PipetteKeybind.Register();
             InfiniteBuffKeybind.Initialize();
+            Content.BiomeAnalyzer.BiomeAnalyzerManager.Initialize();
         }
 
         public override void SetupDrawInterfaceLayersPostfix(List<GameInterfaceLayer> gameInterfaceLayers)
@@ -74,7 +75,7 @@ namespace OptimizeAndTool
                     },
                     InterfaceScaleType.UI));
 
-                // 统一窗口 UI 绘制层（大背包、饰品箱、创造模式浏览器）
+                // 统一窗口 UI 绘制层（大背包、饰品箱、创造模式浏览器、环境分析器）
                 gameInterfaceLayers.Insert(invIndex + 1, new LegacyGameInterfaceLayer(
                     "StaticTile.OptimizeAndTool: Windows Layer",
                     () =>
@@ -82,6 +83,7 @@ namespace OptimizeAndTool
                         try
                         {
                             ui_game?.Draw(Main.spriteBatch, Main.gameTimeCache);
+                            Content.BiomeAnalyzer.BiomeAnalyzerManager.DrawUI(Main.spriteBatch);
                         }
                         catch { }
                         return true;
@@ -140,6 +142,8 @@ namespace OptimizeAndTool
             {
                 InfiniteBuffWindow.Instance.Toggle();
             }
+
+            Content.BiomeAnalyzer.BiomeAnalyzerManager.Update(gameTime);
         }
 
         public override void DrawMenuPrefix(GameTime gameTime)
