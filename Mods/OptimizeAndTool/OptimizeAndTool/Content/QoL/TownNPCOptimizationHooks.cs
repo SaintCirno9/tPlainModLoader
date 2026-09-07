@@ -32,7 +32,6 @@ namespace OptimizeAndTool.Content.QoL
     /// </summary>
     public static class TownNPCOptimizationHooks
     {
-        public static GetSetReset<bool> EnableInfiniteNPCReach = new GetSetReset<bool>(true, true);
         public static GetSetReset<bool> EnableInstantHousingTeleport = new GetSetReset<bool>(true, true);
         public static GetSetReset<bool> EnableNightAutoHome = new GetSetReset<bool>(false, false);
         // 默认关闭：开启会跳过 NPC 解锁前置（无条件置位 saved* 标记，含发型师/高尔夫等救援条件）
@@ -43,15 +42,12 @@ namespace OptimizeAndTool.Content.QoL
 
         private static int autoHousingTimer = 0;
         private static bool _registered = false;
-        private static bool _isHoveringOverNPCs = false;
 
         public static void RegisterAll()
         {
             if (_registered) return;
             IL_WorldGen.ScoreRoom += Hook_ScoreRoom_IL;
             On_Player.Update += Hook_Player_Update;
-            On_NPC.AI_007_TownEntities += Hook_NPC_AI_007_TownEntities;
-            On_TileReachCheckSettings.GetRanges += Hook_TileReach_GetRanges;
             On_ShopHelper.GetShoppingSettings += Hook_ShopHelper_GetShoppingSettings;
             On_ShopHelper.GetTravelingMerchantPrices += Hook_ShopHelper_GetTravelingMerchantPrices;
             On_WorldGen.moveRoom += Hook_WorldGen_moveRoom;
@@ -59,7 +55,6 @@ namespace OptimizeAndTool.Content.QoL
             On_NPC.UpdateNPC += Hook_NPC_UpdateNPC;
             On_Main.GUIChatDrawInner += Hook_Main_GUIChatDrawInner;
             On_Player.SetTalkNPC += Hook_Player_SetTalkNPC;
-            On_Main.HoverOverNPCs += Hook_Main_HoverOverNPCs;
             _registered = true;
         }
 
@@ -68,8 +63,6 @@ namespace OptimizeAndTool.Content.QoL
             if (!_registered) return;
             IL_WorldGen.ScoreRoom -= Hook_ScoreRoom_IL;
             On_Player.Update -= Hook_Player_Update;
-            On_NPC.AI_007_TownEntities -= Hook_NPC_AI_007_TownEntities;
-            On_TileReachCheckSettings.GetRanges -= Hook_TileReach_GetRanges;
             On_ShopHelper.GetShoppingSettings -= Hook_ShopHelper_GetShoppingSettings;
             On_ShopHelper.GetTravelingMerchantPrices -= Hook_ShopHelper_GetTravelingMerchantPrices;
             On_WorldGen.moveRoom -= Hook_WorldGen_moveRoom;
@@ -77,7 +70,6 @@ namespace OptimizeAndTool.Content.QoL
             On_NPC.UpdateNPC -= Hook_NPC_UpdateNPC;
             On_Main.GUIChatDrawInner -= Hook_Main_GUIChatDrawInner;
             On_Player.SetTalkNPC -= Hook_Player_SetTalkNPC;
-            On_Main.HoverOverNPCs -= Hook_Main_HoverOverNPCs;
             _registered = false;
         }
 
@@ -91,7 +83,6 @@ namespace OptimizeAndTool.Content.QoL
 
             return new List<CommandObject>
             {
-                CommandBuild.get2("npcInfiniteReach", EnableInfiniteNPCReach),
                 CommandBuild.get2("npcInstantHousingTeleport", EnableInstantHousingTeleport),
                 CommandBuild.get2("npcNightAutoHome", EnableNightAutoHome),
                 CommandBuild.get2("npcAutoHouse", EnableAutoHouse),
@@ -107,7 +98,6 @@ namespace OptimizeAndTool.Content.QoL
         {
             return new List<UIElement>
             {
-                UIBuild.get2(EnableInfiniteNPCReach, "超远/全屏 NPC 对话交互，屏幕内点击任意城镇 NPC 即可直接开启对话，NPC 走动不会打断对话", "Images/Item_50", "NPC 视距全屏交互"),
                 UIBuild.get2(EnableInstantHousingTeleport, "在房屋管理面板插旗或调整 NPC 住房分配时，立即将该 NPC 瞬移至新分配的房间与椅子上", "Images/Item_29", "换房即时瞬移"),
                 UIBuild.get2(EnableNightAutoHome, "城镇 NPC 在夜晚或恶劣天气自动传送回各自房间的椅子上就座（非必要，推荐使用右键一键回房）", "Images/Item_1309", "NPC 夜间自动回房"),
                 UIBuild.get2(EnableOptimalHappiness, "锁定所有城镇 NPC 快乐度为最优（75%最低买入价，133%最高卖出价）", "Images/Item_73", "NPC 快乐度锁定最优"),
@@ -202,48 +192,6 @@ namespace OptimizeAndTool.Content.QoL
                     NPC.savedGolfer = true;
                     NPC.savedAngler = true;
                 }
-            }
-        }
-
-        #endregion
-
-        #region 2. NPC 视距超远交互与对话停步
-
-        private static void Hook_Main_HoverOverNPCs(On_Main.orig_HoverOverNPCs orig, Main self, Rectangle mouseRectangle)
-        {
-            _isHoveringOverNPCs = true;
-            try
-            {
-                orig(self, mouseRectangle);
-            }
-            finally
-            {
-                _isHoveringOverNPCs = false;
-            }
-        }
-
-        private static void Hook_TileReach_GetRanges(On_TileReachCheckSettings.orig_GetRanges orig, ref TileReachCheckSettings self, out int x, out int y)
-        {
-            orig(ref self, out x, out y);
-
-            // 仅在鼠标悬停 NPC 对话气泡检测期或正在与 NPC 对话时放宽至 150 格，避免全局放大挖矿/放置/制作站扫描
-            if (EnableInfiniteNPCReach.val && (_isHoveringOverNPCs || (Main.LocalPlayer != null && Main.LocalPlayer.talkNPC >= 0)))
-            {
-                if (x < 150) x = 150;
-                if (y < 150) y = 150;
-            }
-        }
-
-        private static void Hook_NPC_AI_007_TownEntities(On_NPC.orig_AI_007_TownEntities orig, NPC self)
-        {
-            orig(self);
-
-            if (self == null || !self.active || !self.townNPC) return;
-            if (EnableInfiniteNPCReach.val && Main.LocalPlayer != null && Main.LocalPlayer.talkNPC == self.whoAmI)
-            {
-                self.velocity.X = 0f;
-                self.direction = (Main.LocalPlayer.Center.X < self.Center.X) ? -1 : 1;
-                self.spriteDirection = self.direction;
             }
         }
 
@@ -684,7 +632,6 @@ namespace OptimizeAndTool.Content.QoL
     /// </summary>
     public static class TownNPCOptimization
     {
-        public static GetSetReset<bool> EnableInfiniteNPCReach => TownNPCOptimizationHooks.EnableInfiniteNPCReach;
         public static GetSetReset<bool> EnableInstantHousingTeleport => TownNPCOptimizationHooks.EnableInstantHousingTeleport;
         public static GetSetReset<bool> EnableNightAutoHome => TownNPCOptimizationHooks.EnableNightAutoHome;
         public static GetSetReset<bool> EnableAutoHouse => TownNPCOptimizationHooks.EnableAutoHouse;

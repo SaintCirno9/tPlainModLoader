@@ -55,8 +55,9 @@ namespace OptimizeAndTool.Content
             yield return new ModuleRegistration("AccessoryBagConfig", ModuleCategory.Storage, AccessoryBagConfig.GetUI, AccessoryBagConfig.GetCO, 10, 100);
 
             // 3. 采矿与建造体验 (MiningAndBuilding - Images/Item_3509)
-            yield return new ModuleRegistration("VeinMiningLogic", ModuleCategory.MiningAndBuilding, VeinMiningLogic.GetUI, VeinMiningLogic.GetCO, 0, 110);
-            yield return new ModuleRegistration("PipetteEngine", ModuleCategory.MiningAndBuilding, PipetteEngine.GetUI, PipetteEngine.GetCO, 10, 120);
+            yield return new ModuleRegistration("UniversalReach", ModuleCategory.MiningAndBuilding, QoL.UniversalReach.GetUI, QoL.UniversalReach.GetCO, 0, 105);
+            yield return new ModuleRegistration("VeinMiningLogic", ModuleCategory.MiningAndBuilding, VeinMiningLogic.GetUI, VeinMiningLogic.GetCO, 10, 110);
+            yield return new ModuleRegistration("PipetteEngine", ModuleCategory.MiningAndBuilding, PipetteEngine.GetUI, PipetteEngine.GetCO, 20, 120);
 
             // 4. 便携制作与堆叠 (Crafting - Images/Item_361)
             yield return new ModuleRegistration("ItemMaxStackPatch", ModuleCategory.Crafting, ItemMaxStackPatch.GetUI, ItemMaxStackPatch.GetCO, 0, 130);

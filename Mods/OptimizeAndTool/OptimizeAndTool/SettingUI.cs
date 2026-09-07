@@ -231,10 +231,8 @@ namespace OptimizeAndTool
             public bool ItemShoot = false;
             [ConfigBind(typeof(Content.Cheat.HeldItemModify.ValSet), nameof(Content.Cheat.HeldItemModify.ValSet.shoot_val))]
             public int ItemShootVal = 0;
-            [ConfigBind(typeof(Content.Cheat.HeldItemModify.ValSet), nameof(Content.Cheat.HeldItemModify.ValSet.tileBoost))]
-            public bool TileBoost = true;
-            [ConfigBind(typeof(Content.Cheat.HeldItemModify.ValSet), nameof(Content.Cheat.HeldItemModify.ValSet.tileBoost_val))]
-            public int TileBoostVal = 20;
+            [ConfigBind(typeof(Content.QoL.UniversalReachHooks), nameof(Content.QoL.UniversalReachHooks.EnableUniversalReach))]
+            public bool UniversalReach = true;
 
             // 杂项生态与便捷 QoL (Content.QoL)
             [ConfigBind(typeof(QoLValSet), nameof(QoLValSet.pylonUnlimitedPlacement))]

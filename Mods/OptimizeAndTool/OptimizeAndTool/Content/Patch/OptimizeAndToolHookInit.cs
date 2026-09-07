@@ -33,7 +33,7 @@ namespace OptimizeAndTool.Content.Patch
                     // 批次 1: 渲染与客户端优化
                     typeof(Optimize.ReduceMouseLag.ReduceMouseLagHooks),
                     typeof(GameViewMatrixZoomLimitHooks),
-                    typeof(Cheat.HeldItemModify.SmartSelectRangeHooks),
+                    typeof(QoL.UniversalReachHooks),
                     typeof(QoL.KeepRunningWhenUnfocused),
                     typeof(QoL.PortableCraftingStation),
                     typeof(QoL.UniversalCraftingEnvironmentHooks),

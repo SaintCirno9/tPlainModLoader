@@ -1,4 +1,4 @@
-﻿using CommandHelp;
+using CommandHelp;
 using OptimizeAndTool.Utils;
 using OptimizeAndTool.Utils.quickBuild;
 using System;
@@ -19,15 +19,12 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
         public static GetSetReset<float> shootSpeed_val = new GetSetReset<float>();
         public static GetSetReset<bool> shoot = new GetSetReset<bool>();
         public static GetSetReset<int> shoot_val = new GetSetReset<int>();
-        public static GetSetReset<bool> tileBoost = new GetSetReset<bool>();
-        public static GetSetReset<int> tileBoost_val = new GetSetReset<int>();
 
         private static Item _lastModifiedItem = null;
         private static bool _lastUseTime = false;
         private static bool _lastUseAnimation = false;
         private static bool _lastShootSpeed = false;
         private static bool _lastShoot = false;
-        private static bool _lastTileBoost = false;
 
         public override void Initialize()
         {
@@ -36,7 +33,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
             _lastUseAnimation = false;
             _lastShootSpeed = false;
             _lastShoot = false;
-            _lastTileBoost = false;
         }
 
         public override void SavePlayerPrefix(Terraria.IO.PlayerFileData playerFile, bool skipMapSave)
@@ -69,7 +65,7 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
             if (This != Main.LocalPlayer) return;
 
             Item item = This.HeldItem;
-            bool anyActive = useTime.val || useAnimation.val || shootSpeed.val || shoot.val || tileBoost.val;
+            bool anyActive = useTime.val || useAnimation.val || shootSpeed.val || shoot.val;
 
             // 若之前修改过物品，但在切换手持物品或全部关闭时还原原物品
             if (_lastModifiedItem != null && (!anyActive || _lastModifiedItem != item))
@@ -84,7 +80,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
                 _lastUseAnimation = false;
                 _lastShootSpeed = false;
                 _lastShoot = false;
-                _lastTileBoost = false;
                 return;
             }
 
@@ -92,8 +87,7 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
             bool switchTurnedOff = (_lastUseTime && !useTime.val) ||
                                    (_lastUseAnimation && !useAnimation.val) ||
                                    (_lastShootSpeed && !shootSpeed.val) ||
-                                   (_lastShoot && !shoot.val) ||
-                                   (_lastTileBoost && !tileBoost.val);
+                                   (_lastShoot && !shoot.val);
 
             if (switchTurnedOff)
             {
@@ -105,7 +99,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
             _lastUseAnimation = useAnimation.val;
             _lastShootSpeed = shootSpeed.val;
             _lastShoot = shoot.val;
-            _lastTileBoost = tileBoost.val;
 
             if (useTime.val)
             {
@@ -123,10 +116,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
             {
                 item.shoot = shoot_val.val;
             }
-            if (tileBoost.val)
-            {
-                item.tileBoost = tileBoost_val.val;
-            }
         }
 
         public static List<CommandObject> GetCO()
@@ -137,7 +126,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
                 CommandBuild.get1("useAnimation", useAnimation, useAnimation_val, new CommandInt()),
                 CommandBuild.get1("shootSpeed", shootSpeed, shootSpeed_val, new CommandFloat()),
                 CommandBuild.get1("shoot", shoot, shoot_val, new CommandInt()),
-                CommandBuild.get1("tileBoost", tileBoost, tileBoost_val, new CommandInt()),
             };
 
             return cos;
@@ -151,7 +139,6 @@ namespace OptimizeAndTool.Content.Cheat.HeldItemModify
                 UIBuild.get1(useAnimation, useAnimation_val, int.Parse, "物品使用后动画会播放几帧<int>", null, "物品动画帧数"),
                 UIBuild.get1(shootSpeed, shootSpeed_val, float.Parse, "<float>", null, "射弹速度"),
                 UIBuild.get1(shoot, shoot_val, int.Parse, "<int>", null, "射弹id"),
-                UIBuild.get1(tileBoost, tileBoost_val, int.Parse, "<int>", null, "物品使用距离"),
             };
 
             return uis;
