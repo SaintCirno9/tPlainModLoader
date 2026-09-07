@@ -695,6 +695,265 @@ namespace MapAtlasTool.Content
                         grid[gIndex].MeteoriteSumX += x;
                         grid[gIndex].MeteoriteSumY += y;
                     }
+
+                    // 4.20 全系增益站与环境光环 (10 格邻近去重，排除向日葵)
+                    if (tile.active())
+                    {
+                        // 利器站 (Sharpening Station - 377)
+                        if (tile.type == TileID.SharpeningStation && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.SharpeningStation))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "利器站 (锋利增益)",
+                                    Color = Color.LightSlateGray,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "职业增益站",
+                                    ItemId = ItemID.SharpeningStation,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.SharpeningStation)
+                                });
+                            }
+                        }
+                        // 弹药箱 (Ammo Box - 287)
+                        else if (tile.type == TileID.AmmoBox && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.AmmoBox))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "弹药箱 (弹药箱增益)",
+                                    Color = Color.SaddleBrown,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "职业增益站",
+                                    ItemId = ItemID.AmmoBox,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.AmmoBox)
+                                });
+                            }
+                        }
+                        // 水晶球 (Crystal Ball - 125)
+                        else if (tile.type == TileID.CrystalBall && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.CrystalBall))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "水晶球 (灵视增益)",
+                                    Color = Color.DeepSkyBlue,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "职业增益站",
+                                    ItemId = ItemID.CrystalBall,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.CrystalBall)
+                                });
+                            }
+                        }
+                        // 施法桌 (Bewitching Table - 354)
+                        else if (tile.type == TileID.BewitchingTable && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.BewitchingTable))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "施法桌 (巫术增益)",
+                                    Color = Color.DarkTurquoise,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "职业增益站",
+                                    ItemId = ItemID.BewitchingTable,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.BewitchingTable)
+                                });
+                            }
+                        }
+                        // 战桌 (War Table - 464)
+                        else if (tile.type == TileID.WarTable && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.WarTable))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "战桌 (战术家增益)",
+                                    Color = Color.Goldenrod,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "职业增益站",
+                                    ItemId = ItemID.WarTable,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.WarTable)
+                                });
+                            }
+                        }
+                        // 巴斯特雕像 (Bast Statue - 506)
+                        else if (tile.type == TileID.CatBast && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.CatBast))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "巴斯特雕像 (巴斯特防御)",
+                                    Color = Color.SandyBrown,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "属性增益物",
+                                    ItemId = ItemID.CatBast,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.CatBast)
+                                });
+                            }
+                        }
+                        // 切片蛋糕 (Slice of Cake - 621)
+                        else if (tile.type == TileID.SliceOfCake && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.SliceOfCake))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "切片蛋糕 (糖分冲刺)",
+                                    Color = Color.HotPink,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "属性增益物",
+                                    ItemId = ItemID.SliceOfCake,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.SliceOfCake)
+                                });
+                            }
+                        }
+                        // 篝火 (Campfire - 215)
+                        else if (tile.type == TileID.Campfire && tile.frameX % 54 == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.Campfire))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "篝火 (生命再生)",
+                                    Color = Color.Orange,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "环境光环",
+                                    ItemId = ItemID.Campfire,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.Campfire)
+                                });
+                            }
+                        }
+                        // 挂灯类 (心形灯笼 / 星星瓶 - 42)
+                        else if (tile.type == TileID.HangingLanterns && tile.frameX == 0)
+                        {
+                            if (tile.frameY == 9 * 36) // 心形灯笼
+                            {
+                                Vector2 pos = new Vector2(x, y);
+                                if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.HeartLantern))
+                                {
+                                    list.Add(new StructurePin
+                                    {
+                                        PositionInTiles = pos,
+                                        Name = "心形灯笼 (心灯再生)",
+                                        Color = Color.Crimson,
+                                        Category = "BuffStation",
+                                        CategoryLabel = "环境光环",
+                                        ItemId = ItemID.HeartLantern,
+                                        CheckActive = () => IsTileActiveAndType(pos, TileID.HangingLanterns)
+                                    });
+                                }
+                            }
+                            else if (tile.frameY == 7 * 36) // 星星瓶
+                            {
+                                Vector2 pos = new Vector2(x, y);
+                                if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.StarinaBottle))
+                                {
+                                    list.Add(new StructurePin
+                                    {
+                                        PositionInTiles = pos,
+                                        Name = "星星瓶 (星光回蓝)",
+                                        Color = Color.Yellow,
+                                        Category = "BuffStation",
+                                        CategoryLabel = "环境光环",
+                                        ItemId = ItemID.StarinaBottle,
+                                        CheckActive = () => IsTileActiveAndType(pos, TileID.HangingLanterns)
+                                    });
+                                }
+                            }
+                        }
+                        // 花园侏儒 (Garden Gnome - 567)
+                        else if (tile.type == TileID.GardenGnome && tile.frameX % 18 == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.GardenGnome))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "花园侏儒 (幸运光环)",
+                                    Color = Color.CornflowerBlue,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "环境光环",
+                                    ItemId = ItemID.GardenGnome,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.GardenGnome)
+                                });
+                            }
+                        }
+                        // 水蜡烛 (Water Candle - 49)
+                        else if (tile.type == TileID.WaterCandle && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.WaterCandle))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "水蜡烛 (增怪光环)",
+                                    Color = Color.DodgerBlue,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "环境光环",
+                                    ItemId = ItemID.WaterCandle,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.WaterCandle)
+                                });
+                            }
+                        }
+                        // 和平蜡烛 (Peace Candle - 372)
+                        else if (tile.type == TileID.PeaceCandle && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.PeaceCandle))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "和平蜡烛 (降怪光环)",
+                                    Color = Color.Pink,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "环境光环",
+                                    ItemId = ItemID.PeaceCandle,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.PeaceCandle)
+                                });
+                            }
+                        }
+                        // 暗影蜡烛 (Shadow Candle - 646)
+                        else if (tile.type == TileID.ShadowCandle && tile.frameX == 0 && tile.frameY == 0)
+                        {
+                            Vector2 pos = new Vector2(x, y);
+                            if (!HasNearbySameBuffPin(list, pos, 10f, ItemID.ShadowCandle))
+                            {
+                                list.Add(new StructurePin
+                                {
+                                    PositionInTiles = pos,
+                                    Name = "暗影蜡烛 (暗影狂暴)",
+                                    Color = Color.Purple,
+                                    Category = "BuffStation",
+                                    CategoryLabel = "环境光环",
+                                    ItemId = ItemID.ShadowCandle,
+                                    CheckActive = () => IsTileActiveAndType(pos, TileID.ShadowCandle)
+                                });
+                            }
+                        }
+                    }
                 }
             }
 
@@ -915,6 +1174,92 @@ namespace MapAtlasTool.Content
             return false;
         }
 
+        private static bool HasNearbySameBuffPin(List<StructurePin> list, Vector2 pos, float maxDistance, int itemId)
+        {
+            float maxDistSq = maxDistance * maxDistance;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                StructurePin p = list[i];
+                if (p.Category == "BuffStation" && p.ItemId == itemId)
+                {
+                    if (Vector2.DistanceSquared(p.PositionInTiles, pos) <= maxDistSq)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 判定指定图格坐标是否处于玩家家或城镇保护区范围内:
+        /// 1. 晶塔检测 (半径 100 格)
+        /// 2. 城镇 NPC 聚集区检测 (周围 100 格内有 >= 2 个有效城镇 NPC)
+        /// 3. 世界初始出生点与本地玩家床检测 (半径 80 格)
+        /// </summary>
+        internal static bool IsPositionInTown(Vector2 posInTiles)
+        {
+            // 1. 晶塔检测 (半径 100 格)
+            if (Main.PylonSystem != null && Main.PylonSystem.Pylons != null)
+            {
+                var pylons = Main.PylonSystem.Pylons;
+                for (int i = 0; i < pylons.Count; i++)
+                {
+                    var pylon = pylons[i];
+                    float dx = posInTiles.X - pylon.PositionInTiles.X;
+                    float dy = posInTiles.Y - pylon.PositionInTiles.Y;
+                    if (dx * dx + dy * dy <= 100f * 100f)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            // 2. 城镇 NPC 聚集区检测 (周围 100 格内有 >= 2 个有效城镇 NPC)
+            int nearbyTownNpcs = 0;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && (n.isLikeATownNPC || n.townNPC))
+                {
+                    float npcX = n.homeless ? (n.Center.X / 16f) : n.homeTileX;
+                    float npcY = n.homeless ? (n.Center.Y / 16f) : n.homeTileY;
+                    float dx = posInTiles.X - npcX;
+                    float dy = posInTiles.Y - npcY;
+                    if (dx * dx + dy * dy <= 100f * 100f)
+                    {
+                        nearbyTownNpcs++;
+                        if (nearbyTownNpcs >= 2)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            // 3. 世界出生点检测 (半径 80 格)
+            float spawnDx = posInTiles.X - Main.spawnTileX;
+            float spawnDy = posInTiles.Y - Main.spawnTileY;
+            if (spawnDx * spawnDx + spawnDy * spawnDy <= 80f * 80f)
+            {
+                return true;
+            }
+
+            // 4. 本地玩家床出生点检测 (半径 80 格)
+            Player p = Main.LocalPlayer;
+            if (p != null && p.active && p.SpawnX >= 0 && p.SpawnY >= 0)
+            {
+                float bedDx = posInTiles.X - p.SpawnX;
+                float bedDy = posInTiles.Y - p.SpawnY;
+                if (bedDx * bedDx + bedDy * bedDy <= 80f * 80f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static void ClusterFeature(GridCell[] grid, int gridW, int gridH,
             Func<GridCell, int> getCount, Func<GridCell, long> getSumX, Func<GridCell, long> getSumY,
             int minCellCount, int minTotalCount, Action<Vector2, int> onClusterFound)
@@ -1030,6 +1375,8 @@ namespace MapAtlasTool.Content
                     return AtlasValSet.markMeteorite.val;
                 case "TrappedNPC":
                     return AtlasValSet.markTrappedNPCs.val;
+                case "BuffStation":
+                    return AtlasValSet.markBuffStations.val;
                 default:
                     return true;
             }
@@ -1039,6 +1386,12 @@ namespace MapAtlasTool.Content
         {
             tooltip = null;
             if (!ignoreToggles && !IsCategoryEnabled(pin)) return false;
+
+            // 城镇/家过滤 (主动搜索态下 ignoreToggles 为 true，解除隐藏)
+            if (!ignoreToggles && AtlasValSet.hideTownMarkers.val && IsPositionInTown(pin.PositionInTiles))
+            {
+                return false;
+            }
 
             if (pin.ChestIndex >= 0)
             {
@@ -1267,10 +1620,15 @@ namespace MapAtlasTool.Content
 
                 // 搜索权威: 命中的 NPC 无视开关高亮, 未命中调暗(整体仍受 markTrappedNPCs 开关控制)
                 SearchVis vis = SearchVis.None;
+                bool isHit = false;
                 if (searching)
                 {
-                    vis = MapAtlasPanel.HitTexts.Contains(info.Name) ? SearchVis.Hit : SearchVis.Dim;
+                    isHit = MapAtlasPanel.HitTexts.Contains(info.Name);
+                    vis = isHit ? SearchVis.Hit : SearchVis.Dim;
                 }
+
+                // 城镇/家过滤 (未被主动搜索命中且开启藏家时隐藏)
+                if (!isHit && AtlasValSet.hideTownMarkers.val && IsPositionInTown(npcPosInTiles)) continue;
 
                 StructurePin pin = new StructurePin
                 {

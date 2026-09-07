@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MapAtlasTool.Content;
 using MapAtlasTool.Content.UI;
 using TPML;
@@ -38,6 +38,8 @@ namespace MapAtlasTool
             public bool MarkChestsSurfaceUnderground = true;
             public bool MarkChestsShadowBiome = true;
             public bool MarkChestsTrapped = true;
+            public bool MarkBuffStations = true;
+            public bool HideTownMarkers = true;
             public bool PanelOpen = false;
         }
 
@@ -76,6 +78,8 @@ namespace MapAtlasTool
             AtlasValSet.markChestsSurfaceUnderground.val = data.MarkChestsSurfaceUnderground;
             AtlasValSet.markChestsShadowBiome.val = data.MarkChestsShadowBiome;
             AtlasValSet.markChestsTrapped.val = data.MarkChestsTrapped;
+            AtlasValSet.markBuffStations.val = data.MarkBuffStations;
+            AtlasValSet.hideTownMarkers.val = data.HideTownMarkers;
 
             MapAtlasPanel.PanelOpen.val = data.PanelOpen;
 
@@ -105,6 +109,8 @@ namespace MapAtlasTool
             AtlasValSet.markChestsSurfaceUnderground.OnValUpdate += _ => NeedSave = true;
             AtlasValSet.markChestsShadowBiome.OnValUpdate += _ => NeedSave = true;
             AtlasValSet.markChestsTrapped.OnValUpdate += _ => NeedSave = true;
+            AtlasValSet.markBuffStations.OnValUpdate += _ => NeedSave = true;
+            AtlasValSet.hideTownMarkers.OnValUpdate += _ => NeedSave = true;
             MapAtlasPanel.PanelOpen.OnValUpdate += _ => NeedSave = true;
         }
 
@@ -137,6 +143,8 @@ namespace MapAtlasTool
                 MarkChestsSurfaceUnderground = AtlasValSet.markChestsSurfaceUnderground.val,
                 MarkChestsShadowBiome = AtlasValSet.markChestsShadowBiome.val,
                 MarkChestsTrapped = AtlasValSet.markChestsTrapped.val,
+                MarkBuffStations = AtlasValSet.markBuffStations.val,
+                HideTownMarkers = AtlasValSet.hideTownMarkers.val,
                 PanelOpen = MapAtlasPanel.PanelOpen.val,
             };
         }
@@ -168,6 +176,8 @@ namespace MapAtlasTool
             AtlasValSet.markChestsSurfaceUnderground.Reset();
             AtlasValSet.markChestsShadowBiome.Reset();
             AtlasValSet.markChestsTrapped.Reset();
+            AtlasValSet.markBuffStations.Reset();
+            AtlasValSet.hideTownMarkers.Reset();
             MapAtlasPanel.PanelOpen.Reset();
         }
     }

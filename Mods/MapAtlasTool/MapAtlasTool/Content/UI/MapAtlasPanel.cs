@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MapAtlasTool.Utils;
 using System;
@@ -417,6 +417,27 @@ namespace MapAtlasTool.Content.UI
                 };
             }
 
+            public void SetText(string text)
+            {
+                _label.SetText(text);
+            }
+
+            public void SetActive(bool active)
+            {
+                if (active)
+                {
+                    BackgroundColor = new Color(35, 70, 125) * 0.95f;
+                    BorderColor = new Color(110, 175, 255);
+                    _label.TextColor = Color.White;
+                }
+                else
+                {
+                    BackgroundColor = new Color(30, 35, 48) * 0.85f;
+                    BorderColor = new Color(65, 75, 95);
+                    _label.TextColor = new Color(160, 160, 160);
+                }
+            }
+
             public override void Update(GameTime gameTime)
             {
                 base.Update(gameTime);
@@ -499,6 +520,7 @@ namespace MapAtlasTool.Content.UI
         private class PanelWindow : UIWindow
         {
             private List<CategoryToggleButton> _categoryButtons = new List<CategoryToggleButton>();
+            private CompactButton _btnHideTown = null;
             private UITextBox _searchBox = null;
             private HoverText _statsText = null;
             private UIScrollViewer2 _resultsView = null;
@@ -518,7 +540,7 @@ namespace MapAtlasTool.Content.UI
                     _lastOpenState = false;
                 };
 
-                // 1. 第一行: 4 个大类切换开关栏 (Top = 4, Height = 24)
+                // 1. 第一行: 5 个大类切换开关栏 (Top = 4, Height = 24)
                 UIElement categoryToolbar = new UIElement();
                 categoryToolbar.Left.Set(0, 0);
                 categoryToolbar.Top.Set(4, 0);
@@ -529,10 +551,12 @@ namespace MapAtlasTool.Content.UI
                     () => AtlasValSet.ToggleStructures(), "切换世界遗迹/矿藏/微群落标记（花苞/剑冢/神庙/微光/空岛/地牢等）", 0);
                 AddCategoryBtn(categoryToolbar, "宝箱", () => AtlasValSet.IsChestsEnabled,
                     () => AtlasValSet.ToggleChests(), "切换全量宝箱雷达标记（地表/地下/环境神器/暗影箱）", 1);
+                AddCategoryBtn(categoryToolbar, "增益", () => AtlasValSet.IsBuffStationsEnabled,
+                    () => AtlasValSet.ToggleBuffStations(), "切换职业与环境增益站标记（利器站/弹药箱/水晶球/施法桌/战桌/巴斯特/蛋糕/篝火/灯笼等）", 2);
                 AddCategoryBtn(categoryToolbar, "NPC", () => AtlasValSet.IsNPCsEnabled,
-                    () => AtlasValSet.ToggleNPCs(), "切换受困与特殊NPC实时动态追踪（哥布林/机械师/巫师等）", 2);
+                    () => AtlasValSet.ToggleNPCs(), "切换受困与特殊NPC实时动态追踪（哥布林/机械师/巫师等）", 3);
                 AddCategoryBtn(categoryToolbar, "陷阱", () => AtlasValSet.IsTrapsEnabled,
-                    () => AtlasValSet.ToggleTraps(), "切换地下炸药机关与陷阱/死人宝箱标记", 3);
+                    () => AtlasValSet.ToggleTraps(), "切换地下炸药机关与陷阱/死人宝箱标记", 4);
 
                 Child.Append(categoryToolbar);
 
@@ -567,9 +591,17 @@ namespace MapAtlasTool.Content.UI
                 btnRescan.Height.Set(22, 0);
                 actionToolbar.Append(btnRescan);
 
+                _btnHideTown = new CompactButton("藏家", () => AtlasValSet.ToggleHideTown(),
+                    "切换是否隐藏家与城镇区域内的所有标记 (出生点/晶塔/NPC区)");
+                _btnHideTown.Left.Set(162, 0);
+                _btnHideTown.Top.Set(0, 0);
+                _btnHideTown.Width.Set(68, 0);
+                _btnHideTown.Height.Set(22, 0);
+                actionToolbar.Append(_btnHideTown);
+
                 _statsText = new HoverText("已索引箱子: 0/0", 0.72f);
-                _statsText.Left.Set(168, 0);
-                _statsText.Width.Set(-168, 1f);
+                _statsText.Left.Set(236, 0);
+                _statsText.Width.Set(-236, 1f);
                 _statsText.Height.Set(22, 0);
                 _statsText.VAlign = 0.5f;
                 actionToolbar.Append(_statsText);
@@ -642,8 +674,10 @@ namespace MapAtlasTool.Content.UI
             {
                 CategoryToggleButton btn = new CategoryToggleButton(name, getState, onToggle, tooltip);
                 btn.Top.Set(0, 0);
-                btn.Left.Set(index * 112f, 0);
-                btn.Width.Set(106f, 0);
+                float spacing = 4f;
+                float btnWidth = 86f;
+                btn.Left.Set(index * (btnWidth + spacing), 0);
+                btn.Width.Set(btnWidth, 0);
                 btn.Height.Set(24, 0);
                 parent.Append(btn);
                 _categoryButtons.Add(btn);
@@ -654,6 +688,12 @@ namespace MapAtlasTool.Content.UI
                 foreach (CategoryToggleButton btn in _categoryButtons)
                 {
                     btn?.UpdateAppearance();
+                }
+                if (_btnHideTown != null)
+                {
+                    bool hide = AtlasValSet.hideTownMarkers.val;
+                    _btnHideTown.SetText(hide ? "藏家 [开]" : "藏家 [关]");
+                    _btnHideTown.SetActive(hide);
                 }
             }
 

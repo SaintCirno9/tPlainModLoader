@@ -44,6 +44,12 @@ namespace MapAtlasTool
         public static GetSetReset<bool> markChestsShadowBiome = new GetSetReset<bool>(true, true);
         public static GetSetReset<bool> markChestsTrapped = new GetSetReset<bool>(true, true);
 
+        // 全系增益站雷达标记
+        public static GetSetReset<bool> markBuffStations = new GetSetReset<bool>(true, true);
+
+        // 城镇与家过滤开关 (默认隐藏城镇内的所有图钉)
+        public static GetSetReset<bool> hideTownMarkers = new GetSetReset<bool>(true, true);
+
         public static event Action OnCategoryStateChanged;
 
         public static void NotifyCategoryChanged()
@@ -60,6 +66,9 @@ namespace MapAtlasTool
         public static bool IsChestsEnabled =>
             markChestsAll.val || markChestsSurfaceUnderground.val || markChestsShadowBiome.val;
 
+        public static bool IsBuffStationsEnabled =>
+            markBuffStations.val;
+
         public static bool IsNPCsEnabled =>
             markTrappedNPCs.val;
 
@@ -67,7 +76,7 @@ namespace MapAtlasTool
             markTrapsExplosives.val || markChestsTrapped.val;
 
         public static bool IsAnyMarkerEnabled =>
-            IsStructuresEnabled || IsChestsEnabled || IsNPCsEnabled || IsTrapsEnabled;
+            IsStructuresEnabled || IsChestsEnabled || IsBuffStationsEnabled || IsNPCsEnabled || IsTrapsEnabled;
 
         private static void UpdateMasterSwitch()
         {
@@ -105,6 +114,19 @@ namespace MapAtlasTool
             markChestsSurfaceUnderground.val = target;
             markChestsShadowBiome.val = target;
             UpdateMasterSwitch();
+            NotifyCategoryChanged();
+        }
+
+        public static void ToggleBuffStations()
+        {
+            markBuffStations.val = !markBuffStations.val;
+            UpdateMasterSwitch();
+            NotifyCategoryChanged();
+        }
+
+        public static void ToggleHideTown()
+        {
+            hideTownMarkers.val = !hideTownMarkers.val;
             NotifyCategoryChanged();
         }
 
@@ -151,6 +173,8 @@ namespace MapAtlasTool
             markChestsSurfaceUnderground.val = enabled;
             markChestsShadowBiome.val = enabled;
             markChestsTrapped.val = enabled;
+
+            markBuffStations.val = enabled;
 
             NotifyCategoryChanged();
         }
