@@ -137,6 +137,18 @@ namespace TPML.Content
                 }
             }
 
+            // 扩容 TextureAssets.ItemFlame (手持火焰图层贴图数组)，防止模组手持火焰物品时发生 IndexOutOfRangeException
+            if (TextureAssets.ItemFlame != null && TextureAssets.ItemFlame.Length <= required)
+            {
+                int newLen = Math.Max(required, TextureAssets.ItemFlame.Length * 2);
+                int oldLen = TextureAssets.ItemFlame.Length;
+                Array.Resize(ref TextureAssets.ItemFlame, newLen);
+                for (int i = oldLen; i < newLen; i++)
+                {
+                    TextureAssets.ItemFlame[i] = Asset<Texture2D>.Empty;
+                }
+            }
+
             // 自动递归扩容 ItemID.Sets 及其所有嵌套类中的数组字段
             ArrayResizer.ResizeSets(typeof(ItemID.Sets), required, 5000);
 

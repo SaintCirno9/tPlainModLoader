@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Creative;
 using TPML.Core.Pinyin;
@@ -21,8 +23,41 @@ namespace TPML.ModPatch
 
             On_ItemFilters.BySearch.FitsFilter += Hook_ItemSearchFitsFilter;
             On_Filters.BySearch.FitsFilter += Hook_BestiarySearchFitsFilter;
+            On_ItemFilters.MiscFallback.ctor += Hook_MiscFallback_Ctor;
+            On_ItemFilters.MiscFallback.FitsFilter += Hook_MiscFallback_FitsFilter;
 
             _hooksInitialized = true;
+        }
+
+        private static void Hook_MiscFallback_Ctor(On_ItemFilters.MiscFallback.orig_ctor orig, ItemFilters.MiscFallback self, List<IItemEntryFilter> otherFiltersToCheckAgainst)
+        {
+            orig(self, otherFiltersToCheckAgainst);
+            int targetCapacity = Math.Max(TPML.Content.ItemLoader.ItemCount + 64, TextureAssets.Item?.Length ?? 64);
+            EnsureMiscFallbackCapacity(self, targetCapacity);
+        }
+
+        private static bool Hook_MiscFallback_FitsFilter(On_ItemFilters.MiscFallback.orig_FitsFilter orig, ItemFilters.MiscFallback self, Item entry)
+        {
+            if (entry != null)
+            {
+                EnsureMiscFallbackCapacity(self, entry.type + 1);
+            }
+            return orig(self, entry);
+        }
+
+        private static void EnsureMiscFallbackCapacity(ItemFilters.MiscFallback self, int requiredSize)
+        {
+            if (self._fitsFilterByItemType == null)
+            {
+                self._fitsFilterByItemType = new bool?[Math.Max(requiredSize, 64)];
+                return;
+            }
+
+            if (self._fitsFilterByItemType.Length < requiredSize)
+            {
+                int newLen = Math.Max(requiredSize + 64, self._fitsFilterByItemType.Length * 2);
+                Array.Resize(ref self._fitsFilterByItemType, newLen);
+            }
         }
 
         private static bool Hook_ItemSearchFitsFilter(On_ItemFilters.BySearch.orig_FitsFilter orig, ItemFilters.BySearch self, Item entry)
