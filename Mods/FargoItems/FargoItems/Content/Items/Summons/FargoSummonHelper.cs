@@ -20,21 +20,24 @@ namespace FargoItems.Content.Items.Summons
         /// <summary>
         /// 召唤通用 Boss
         /// </summary>
-        public static bool SummonBoss(Player player, int bossType, Vector2? customSpawnPos = null)
+        public static bool SummonBoss(Player player, int bossType, Vector2? customSpawnPos = null, bool playSound = true, bool broadcast = true)
         {
             if (player == null || player.whoAmI != Main.myPlayer)
                 return false;
 
-            SoundEngine.PlaySound(SoundID.Roar, player.position);
+            if (playSound)
+            {
+                SoundEngine.PlaySound(SoundID.Roar, player.position);
+            }
             Vector2 spawnPos = customSpawnPos ?? GetDefaultBossSpawnPos(player, bossType);
 
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                SpawnBossInternal(player, bossType, spawnPos);
+                SpawnBossInternal(player, bossType, spawnPos, broadcast);
             }
             else
             {
-                SendSummonPacket(player.whoAmI, bossType, spawnPos);
+                SendSummonPacket(player.whoAmI, bossType, spawnPos, broadcast);
             }
 
             return true;
@@ -61,7 +64,7 @@ namespace FargoItems.Content.Items.Summons
             }
             else
             {
-                SendSummonPacket(player.whoAmI, TwinsPseudoId, player.Center);
+                SendSummonPacket(player.whoAmI, TwinsPseudoId, player.Center, broadcast: false);
             }
 
             return true;
@@ -106,6 +109,11 @@ namespace FargoItems.Content.Items.Summons
 
         public static void SpawnBossInternal(Player player, int bossType, Vector2 spawnPos, bool broadcast = true)
         {
+            if (bossType == NPCID.LunarTowerSolar) NPC.ShieldStrengthTowerSolar = 0;
+            if (bossType == NPCID.LunarTowerVortex) NPC.ShieldStrengthTowerVortex = 0;
+            if (bossType == NPCID.LunarTowerNebula) NPC.ShieldStrengthTowerNebula = 0;
+            if (bossType == NPCID.LunarTowerStardust) NPC.ShieldStrengthTowerStardust = 0;
+
             int npcIndex = NPC.NewNPC(NPC.GetBossSpawnSource(player.whoAmI), (int)spawnPos.X, (int)spawnPos.Y, bossType);
             if (npcIndex >= 0 && npcIndex < Main.maxNPCs)
             {
@@ -150,7 +158,27 @@ namespace FargoItems.Content.Items.Summons
             }
         }
 
-        private static void SendSummonPacket(int playerIndex, int bossType, Vector2 spawnPos)
+        public static void PrintText(string text, Color color)
+        {
+            if (Main.netMode == NetmodeID.Server)
+            {
+                ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(text), color);
+            }
+            else
+            {
+                Main.NewText(text, color);
+            }
+        }
+
+        public static void PrintText(string text, int r, int g, int b) => PrintText(text, new Color(r, g, b));
+
+        public static void PrintLocalization(string fargoKey, params object[] args) =>
+            PrintText(Language.GetTextValue($"Mods.FargoItems.{fargoKey}", args), new Color(175, 75, 255));
+
+        public static void PrintLocalization(string fargoKey, Color color, params object[] args) =>
+            PrintText(Language.GetTextValue($"Mods.FargoItems.{fargoKey}", args), color);
+
+        private static void SendSummonPacket(int playerIndex, int bossType, Vector2 spawnPos, bool broadcast = true)
         {
             var mod = ModContent.GetInstance<FargoItemsMod>();
             if (mod == null) return;
@@ -161,6 +189,7 @@ namespace FargoItems.Content.Items.Summons
             packet.Write((short)bossType);
             packet.Write((int)spawnPos.X);
             packet.Write((int)spawnPos.Y);
+            packet.Write(broadcast);
             packet.Send();
         }
     }

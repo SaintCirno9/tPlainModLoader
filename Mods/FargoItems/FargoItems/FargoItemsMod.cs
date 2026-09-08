@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 using TPML.Content;
 using TPML.Core.Logging;
 using FargoItems.Content.Logic;
@@ -34,6 +35,26 @@ namespace FargoItems
     {
         private static bool _texturesReady = false;
 
+        public override void AddRecipeGroups()
+        {
+            RecipeGroup groupAnvil = new RecipeGroup(() => Terraria.Localization.Language.GetTextValue("LegacyMisc.37") + " " + Lang.GetItemNameValue(ItemID.MythrilAnvil), ItemID.MythrilAnvil, ItemID.OrichalcumAnvil);
+            RecipeLoader.AddRecipeGroup("FargoItems:AnyHMAnvil", groupAnvil);
+
+            RecipeGroup groupForge = new RecipeGroup(() => Terraria.Localization.Language.GetTextValue("LegacyMisc.37") + " " + Lang.GetItemNameValue(ItemID.AdamantiteForge), ItemID.AdamantiteForge, ItemID.TitaniumForge);
+            RecipeLoader.AddRecipeGroup("FargoItems:AnyForge", groupForge);
+        }
+
+        public override void MouseText_DrawItemTooltip_GetLinesInfoPostfix(Item item, ref int yoyoLogo, ref float oldKB, ref int numLines, ref string[] toolTipLine, ref Color[] lineColors)
+        {
+            if (item != null && item.type == ModContent.ItemType<Content.Items.Tiles.CrucibleCosmos>())
+            {
+                if (numLines > 0 && lineColors != null && lineColors.Length > 0)
+                {
+                    lineColors[0] = new Color(Main.DiscoR, Main.DiscoG, Main.DiscoB);
+                }
+            }
+        }
+
         public override void UpdatePrefix(Microsoft.Xna.Framework.GameTime gameTime)
         {
             InstavatorShaftBuilder.Update();
@@ -63,6 +84,9 @@ namespace FargoItems
         }
 
         public const byte PacketId_SummonBoss = 1;
+        public const byte PacketId_StartInvasion = 2;
+        public const byte PacketId_BattleCryMessage = 7;
+        public const byte PacketId_SyncBattleCry = 8;
 
         public override void HandlePacket(System.IO.BinaryReader reader, int whoAmI)
         {
@@ -73,6 +97,7 @@ namespace FargoItems
                 int bossType = reader.ReadInt16();
                 int spawnX = reader.ReadInt32();
                 int spawnY = reader.ReadInt32();
+                bool broadcast = reader.ReadBoolean();
 
                 if (Main.netMode == NetmodeID.Server)
                 {
@@ -89,9 +114,53 @@ namespace FargoItems
                         }
                         else
                         {
-                            FargoItems.Content.Items.Summons.FargoSummonHelper.SpawnBossInternal(plr, bossType, new Vector2(spawnX, spawnY));
+                            FargoItems.Content.Items.Summons.FargoSummonHelper.SpawnBossInternal(plr, bossType, new Vector2(spawnX, spawnY), broadcast);
                         }
                     }
+                }
+            }
+            else if (packetType == PacketId_StartInvasion)
+            {
+                int invasionId = reader.ReadInt32();
+                if (Main.netMode == NetmodeID.Server)
+                {
+                    Main.StartInvasion(invasionId);
+                    NetMessage.SendData(MessageID.WorldData);
+                }
+            }
+            else if (packetType == PacketId_BattleCryMessage)
+            {
+                bool isBattle = reader.ReadBoolean();
+                int p = reader.ReadInt32();
+                bool cry = reader.ReadBoolean();
+                if (p >= 0 && p < Main.maxPlayers && Main.player[p].active)
+                {
+                    FargoItems.Content.Items.Misc.BattleCry.GenerateText(isBattle, Main.player[p], cry);
+                }
+            }
+            else if (packetType == PacketId_SyncBattleCry)
+            {
+                int p = reader.ReadInt32();
+                bool battle = reader.ReadBoolean();
+                bool calming = reader.ReadBoolean();
+                if (p >= 0 && p < Main.maxPlayers && Main.player[p].active)
+                {
+                    var mp = Main.player[p].GetModPlayer<FargoItems.Content.Systems.FargoItemsPlayer>();
+                    if (mp != null)
+                    {
+                        mp.BattleCry = battle;
+                        mp.CalmingCry = calming;
+                    }
+                }
+
+                if (Main.netMode == NetmodeID.Server)
+                {
+                    ModPacket packet = GetPacket();
+                    packet.Write(PacketId_SyncBattleCry);
+                    packet.Write(p);
+                    packet.Write(battle);
+                    packet.Write(calming);
+                    packet.Send(-1, whoAmI);
                 }
             }
         }

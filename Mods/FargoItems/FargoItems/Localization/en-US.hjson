@@ -613,6 +613,155 @@ Mods: {
 				Tooltip: Summons the Eater of Worlds in any biome
 			}
 
+			ForbiddenScarab: {
+				DisplayName: Forbidden Scarab
+				Tooltip: Starts a Sandstorm
+			}
+
+			WeatherBalloon: {
+				DisplayName: Weather Balloon
+				Tooltip: Toggles the Rain
+			}
+
+			Anemometer: {
+				DisplayName: Anemometer
+				Tooltip: Starts a Windy Day
+			}
+
+			SlimyBarometer: {
+				DisplayName: Slimy Barometer
+				Tooltip: Starts the Slime Rain
+			}
+
+			BattleCry: {
+				DisplayName: Battle Cry
+				Tooltip:
+					'''
+					Left click to toggle 10x increased spawn rates
+					Right click to toggle decreased spawn rates, improved through progression
+					'''
+				Battle: Battle
+				Calming: Calming
+				Activated: activated
+				Deactivated: deactivated
+				CryText: "{0} Cry {1} for {2}{3}"
+			}
+
+			BigSuckPotion: {
+				DisplayName: Big Suck Potion
+				Tooltip:
+					'''
+					Gives you immense grab range for items
+					Must be manually consumed to take effect
+					'''
+			}
+
+			PartyInvite: {
+				DisplayName: Party Invitation
+				Tooltip:
+					'''
+					Starts a Party!
+					Needs at least 5 town NPCs to use
+					'''
+			}
+
+			MatsuriLantern: {
+				DisplayName: Matsuri Lantern
+				Tooltip: Makes every night a Lantern Night when possible
+			}
+
+			SpentLantern: {
+				DisplayName: Spent Lantern
+				Tooltip: Deactivates Matsuri Lantern effect
+			}
+
+			PillarSummon: {
+				DisplayName: Outsider's Portal
+				Tooltip: Summons the Celestial Pillars
+			}
+
+			RunawayProbe: {
+				DisplayName: Runaway Probe
+				Tooltip: Starts the Martian invasion
+			}
+
+			ForbiddenForbiddenFragment: {
+				DisplayName: Forbidden Forbidden Fragment
+				Tooltip: Summons Sand Elemental
+			}
+
+			CoreoftheFrostCore: {
+				DisplayName: Core of the Frost Core
+				Tooltip: Summons Ice Golem
+			}
+
+			MothronEgg: {
+				DisplayName: Mothron Egg
+				Tooltip:
+					'''
+					Summons Mothron
+					Only usable during Solar Eclipse
+					'''
+			}
+
+			CrucibleCosmos: {
+				DisplayName: Crucible of the Cosmos
+				Tooltip:
+					'''
+					Functions as almost every crafting station
+					'It seems to be hiding magnificent power'
+					'''
+			}
+
+			Omnistation: {
+				DisplayName: Omnistation
+				Tooltip:
+					'''
+					Can be reused infinitely
+					Effects of all vanilla buff stations
+					Grants Honey when touched
+					Greatly increases luck and grants Sugar Rush when nearby
+					'''
+			}
+
+		}
+
+		Buffs: {
+			BigSuckBuff: {
+				DisplayName: Big Suck
+				Description: You are sucking everything up!
+			}
+
+			Omnistation: {
+				DisplayName: Omnistation
+				Description: Effects of all vanilla buff stations
+			}
+		}
+
+		Tiles: {
+			CrucibleCosmosSheet: {
+				MapEntry: Crucible of the Cosmos
+			}
+
+			OmnistationSheet: {
+				MapEntry: Omnistation
+			}
+		}
+
+		MessageInfo: {
+			Common: {
+				Exclamation: !
+				Period: .
+			}
+			StartSandStorm: A sandstorm has begun.
+			StartRain: Rain clouds cover the sky.
+			CancelRain: The rain has ended!
+			StartWindyDay: The wind begins howling.
+			CancelWindyDay: The wind has ended!
+			StartSlimeRain: Slime is falling from the sky!
+			StartLanternNight: Lantern Night rate increased!
+			StopLanternNight: Lantern Night rate restored to default.
+			StartLunarEvent: The Celestial Pillars have awoken!
 		}
 	}
 }

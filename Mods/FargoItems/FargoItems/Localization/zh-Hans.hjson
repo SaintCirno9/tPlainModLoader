@@ -613,6 +613,155 @@ Mods: {
 				Tooltip: 在任何生物群落中召唤世界吞噬怪
 			}
 
+			ForbiddenScarab: {
+				DisplayName: 禁忌圣甲虫
+				Tooltip: 召唤沙尘暴
+			}
+
+			WeatherBalloon: {
+				DisplayName: 气象气球
+				Tooltip: 切换下雨
+			}
+
+			Anemometer: {
+				DisplayName: 风速计
+				Tooltip: 召唤大风天
+			}
+
+			SlimyBarometer: {
+				DisplayName: 史莱姆气压计
+				Tooltip: 召唤史莱姆雨
+			}
+
+			BattleCry: {
+				DisplayName: 战争号角
+				Tooltip:
+					'''
+					左键使用使刷怪率提高 10 倍
+					右键使用使刷怪率降低，降低倍数随游戏进程增加
+					'''
+				Battle: 战争
+				Calming: 镇静
+				Activated: 生效
+				Deactivated: 停止生效
+				CryText: "{0}号角已对{2}{1}{3}"
+			}
+
+			BigSuckPotion: {
+				DisplayName: 超级黑洞药水
+				Tooltip:
+					'''
+					使你将一切物品吸入囊中
+					必须要手动使用消耗
+					'''
+			}
+
+			PartyInvite: {
+				DisplayName: 派对邀请函
+				Tooltip:
+					'''
+					开启派对！
+					需要至少5位城镇NPC在场
+					'''
+			}
+
+			MatsuriLantern: {
+				DisplayName: 祭典灯笼
+				Tooltip: 条件允许时，使每个夜晚都成为灯笼夜
+			}
+
+			SpentLantern: {
+				DisplayName: 熄灭的灯笼
+				Tooltip: 停用祭典灯笼效果
+			}
+
+			PillarSummon: {
+				DisplayName: 异界之门
+				Tooltip: 召唤天界柱
+			}
+
+			RunawayProbe: {
+				DisplayName: 逃亡的探测器
+				Tooltip: 召唤火星暴乱
+			}
+
+			ForbiddenForbiddenFragment: {
+				DisplayName: 讳忌碎片
+				Tooltip: 召唤沙尘精
+			}
+
+			CoreoftheFrostCore: {
+				DisplayName: 极寒核
+				Tooltip: 召唤冰雪巨人
+			}
+
+			MothronEgg: {
+				DisplayName: 蛾怪蛋
+				Tooltip:
+					'''
+					召唤蛾怪
+					仅在日食期间可用
+					'''
+			}
+
+			CrucibleCosmos: {
+				DisplayName: 宇宙坩埚
+				Tooltip:
+					'''
+					包含几乎所有制作环境
+					“它似乎隐藏着巨大的力量”
+					'''
+			}
+
+			Omnistation: {
+				DisplayName: 万能增益站
+				Tooltip:
+					'''
+					可以被无限次重复使用
+					拥有部分原版增益站的效果
+					接触时给予蜂蜜增益
+					在附近时大幅提高运气并提供糖果冲刺增益
+					'''
+			}
+
+		}
+
+		Buffs: {
+			BigSuckBuff: {
+				DisplayName: 超级黑洞
+				Description: 你正吞噬一切！
+			}
+
+			Omnistation: {
+				DisplayName: 万能增益站
+				Description: 拥有部分原版增益站的效果
+			}
+		}
+
+		Tiles: {
+			CrucibleCosmosSheet: {
+				MapEntry: 宇宙坩埚
+			}
+
+			OmnistationSheet: {
+				MapEntry: 万能增益站
+			}
+		}
+
+		MessageInfo: {
+			Common: {
+				Exclamation: ！
+				Period: 。
+			}
+			StartSandStorm: 沙尘暴开始了。
+			StartRain: 雨云遮住了天空。
+			CancelRain: 雨停了！
+			StartWindyDay: 狂风开始怒号。
+			CancelWindyDay: 狂风已经平息！
+			StartSlimeRain: 史莱姆雨开始了。
+			StartLanternNight: 出现灯笼夜的概率提高了！
+			StopLanternNight: 出现灯笼夜的概率恢复正常。
+			StartLunarEvent: 天界柱已苏醒！
 		}
 	}
 }
