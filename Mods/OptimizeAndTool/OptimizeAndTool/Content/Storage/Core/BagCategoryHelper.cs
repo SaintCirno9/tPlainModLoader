@@ -370,6 +370,31 @@ namespace OptimizeAndTool.Content.Storage.Core
         }
 
         /// <summary>
+        /// 判定物品是否为武器（近战/远程/魔法/召唤等，非配饰且具备攻击力或武器职业标记，兼容硬币枪等零面板伤害特殊武器）
+        /// </summary>
+        public static bool IsWeapon(Item item)
+        {
+            if (item == null || item.IsAir || item.accessory) return false;
+
+            return (item.damage > 0 && item.useStyle > 0) ||
+                   item.melee || item.ranged || item.magic || item.summon;
+        }
+
+        /// <summary>
+        /// 判定物品是否属于装备或工具类（涵盖武器、工具、防具、饰品/挂件，直接联动大背包 16 大分类规则体系）
+        /// </summary>
+        public static bool IsEquipmentOrTool(Item item)
+        {
+            if (item == null || item.IsAir) return false;
+
+            BagItemCategory category = GetCategory(item);
+            return category == BagItemCategory.Weapon ||
+                   category == BagItemCategory.Tool ||
+                   category == BagItemCategory.Armor ||
+                   category == BagItemCategory.Accessory;
+        }
+
+        /// <summary>
         /// 判定物品所属的主要分类（严谨 16 步优先级流水线）
         /// </summary>
         public static BagItemCategory GetCategory(Item item)
@@ -422,8 +447,7 @@ namespace OptimizeAndTool.Content.Storage.Core
             }
 
             // 8. 武器（近战/远程/魔法/召唤等，非配饰且有攻击力或武器类型）
-            if (((item.damage > 0 && item.useStyle > 0 && !item.accessory) ||
-                 item.melee || item.ranged || item.magic || item.summon) && !item.accessory)
+            if (IsWeapon(item))
             {
                 return BagItemCategory.Weapon;
             }

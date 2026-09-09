@@ -11,6 +11,7 @@ using TPML.Content;
 using TPML.Content.Fusion;
 using TPML.Content.IO;
 using OptimizeAndTool.Content.Storage.ItemContainer;
+using OptimizeAndTool.Content.Storage.Core;
 using Terraria.ID;
 
 namespace OptimizeAndTool.Content.BigBag
@@ -918,7 +919,7 @@ namespace OptimizeAndTool.Content.BigBag
         }
 
         /// <summary>
-        /// 检查物品是否属于可售卖的带前缀装备/工具（排除收藏锁定、无价值物品与白名单极品词条）
+        /// 检查物品是否属于可售卖的带前缀装备/工具（排除收藏锁定、无价值物品与白名单极品词条，直接联动大背包装备与工具分类规则）
         /// </summary>
         public static bool IsSellablePrefixedItem(Item item)
         {
@@ -927,18 +928,7 @@ namespace OptimizeAndTool.Content.BigBag
             if (item.value <= 0) return false;
             if (PrefixWhitelistManager.IsWhitelisted(item.prefix)) return false;
 
-            // 涵盖武器、饰品与生产工具（包含镐/斧/锤/钓竿/扳手等）
-            if (item.damage > 0 || item.accessory ||
-                item.pick > 0 || item.axe > 0 || item.hammer > 0 || item.fishingPole > 0 ||
-                item.headSlot >= 0 || item.bodySlot >= 0 || item.legSlot >= 0 ||
-                item.mountType >= 0 ||
-                (item.shoot > 0 && item.shoot < Main.projHook.Length && Main.projHook[item.shoot]) ||
-                OptimizeAndTool.Content.Storage.Core.BagCategoryHelper.IsTool(item))
-            {
-                return true;
-            }
-
-            return false;
+            return BagCategoryHelper.IsEquipmentOrTool(item);
         }
 
         /// <summary>
