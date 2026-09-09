@@ -1,4 +1,4 @@
-# tPlainModLoader (TPML)
+# Cirno9TerrariaPlainMods (TPML)
 
 <div align="center">
 

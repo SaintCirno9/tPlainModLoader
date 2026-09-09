@@ -148,6 +148,8 @@ def main():
     props_paths = [
         repo_root / "Directory.Build.props.user",
         repo_root / "Directory.Build.props",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props.user",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props",
         repo_root.parent / "tPlainModLoader" / "Directory.Build.props.user",
         repo_root.parent / "tPlainModLoader" / "Directory.Build.props",
         repo_root.parent / "Cirno9TerrariaMods" / "Directory.Build.props.user",
@@ -206,6 +208,8 @@ def main():
         script_dir = Path(__file__).resolve().parent
         candidates = [
             script_dir.parent / "Libs" / "ReLogic.dll",
+            script_dir.parent / "Cirno9TerrariaPlainMods" / "Libs" / "ReLogic.dll",
+            script_dir.parent.parent / "Cirno9TerrariaPlainMods" / "Libs" / "ReLogic.dll",
             script_dir.parent / "tPlainModLoader" / "Libs" / "ReLogic.dll",
             script_dir.parent.parent / "tPlainModLoader" / "Libs" / "ReLogic.dll",
         ]

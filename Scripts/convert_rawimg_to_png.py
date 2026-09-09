@@ -87,6 +87,7 @@ if __name__ == '__main__':
     # 定位 FargoItems Resources 目录（支持单仓与嵌套仓）
     dest_candidates = [
         repo_root / "Mods" / "FargoItems" / "FargoItems" / "Resources",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Mods" / "FargoItems" / "FargoItems" / "Resources",
         repo_root / "tPlainModLoader" / "Mods" / "FargoItems" / "FargoItems" / "Resources",
         repo_root.parent / "tPlainModLoader" / "Mods" / "FargoItems" / "FargoItems" / "Resources",
     ]

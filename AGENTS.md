@@ -1,6 +1,6 @@
-# tPlainModLoader 项目指南与开发规范
+# Cirno9TerrariaPlainMods 项目指南与开发规范
 
-本文档为 **tPlainModLoader (TPML)** 仓库的架构约定与 AI Agent 开发指南。
+本文档为 **Cirno9TerrariaPlainMods (TPML)** 仓库的架构约定与 AI Agent 开发指南。
 - **默认作者**：`Author: SaintCirno9` | **语言规范**：中文沟通、中文代码注释与文档。
 
 ---
@@ -21,7 +21,7 @@
 ## 2. 目录结构全景
 
 ```
-tPlainModLoader/
+Cirno9TerrariaPlainMods/
 ├── AGENTS.md / README.md / USAGE.md   # 开发规范、项目介绍与用户使用手册
 ├── Directory.Build.props              # MSBuild 全局构建配置（自动分发 TPML 核心库与 TerrariaHooks）
 ├── Directory.Build.props.user         # 本机路径覆盖（TerrariaDir 等，不入库）

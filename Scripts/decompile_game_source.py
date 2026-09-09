@@ -51,6 +51,10 @@ def parse_directory_build_props(repo_root: Path) -> dict:
         repo_root / "Directory.Build.props",
         repo_root / "Directory.Build.props.user.example",
         repo_root / "Directory.Build.props.example",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props.user",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props.user.example",
+        repo_root.parent / "Cirno9TerrariaPlainMods" / "Directory.Build.props.example",
         repo_root.parent / "tPlainModLoader" / "Directory.Build.props.user",
         repo_root.parent / "tPlainModLoader" / "Directory.Build.props",
         repo_root.parent / "tPlainModLoader" / "Directory.Build.props.user.example",
@@ -149,8 +153,9 @@ def main():
     if args.output_dir:
         base_output_dir = Path(args.output_dir).resolve()
     else:
-        # 若在 tPlainModLoader 工作区，物理目录保持在 Cirno9TerrariaMods，通过 Junction 共享
-        if repo_root.name == "tPlainModLoader":
+        # 若在 Cirno9TerrariaPlainMods / tPlainModLoader 工作区，物理目录保持在 Cirno9TerrariaMods，通过 Junction 共享
+        is_plain_repo = repo_root.name in ("Cirno9TerrariaPlainMods", "tPlainModLoader") or (repo_root / "tPlainModLoader" / "tPlainModLoader.sln").is_file()
+        if is_plain_repo:
             shared_target = repo_root.parent / "Cirno9TerrariaMods" / "GameSource"
             if shared_target.is_dir():
                 ensure_junction(repo_root / "GameSource", shared_target)
@@ -158,10 +163,13 @@ def main():
         else:
             base_output_dir = repo_root / "GameSource"
             base_output_dir.mkdir(parents=True, exist_ok=True)
-            # 若兄弟工作区 tPlainModLoader 存在，同步补齐其 Junction
-            tpml_junction = repo_root.parent / "tPlainModLoader" / "GameSource"
-            if (repo_root.parent / "tPlainModLoader").is_dir() and not tpml_junction.exists():
-                ensure_junction(tpml_junction, base_output_dir)
+            # 若兄弟工作区存在，同步补齐其 Junction
+            for cand_name in ("Cirno9TerrariaPlainMods", "tPlainModLoader"):
+                cand_dir = repo_root.parent / cand_name
+                if cand_dir.is_dir():
+                    tpml_junction = cand_dir / "GameSource"
+                    if not tpml_junction.exists():
+                        ensure_junction(tpml_junction, base_output_dir)
 
     # 确定 Terraria / tModLoader 目录
     terraria_dir_str = args.terraria_dir or config.get("TerrariaDir") or r"C:\Games\Steam\steamapps\common\Terraria"

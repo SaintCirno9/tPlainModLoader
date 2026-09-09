@@ -239,10 +239,18 @@ def main():
         source_dir = extracted_dir.parent / "Source"
     else:
         # 遵循 TModSource 规范路径 (支持跨工作区 Junction 共享)
-        if repo_root.name == "tPlainModLoader":
+        is_plain_repo = repo_root.name in ("Cirno9TerrariaPlainMods", "tPlainModLoader") or (repo_root / "tPlainModLoader" / "tPlainModLoader.sln").is_file()
+        if is_plain_repo:
             shared_target = repo_root.parent / "Cirno9TerrariaMods" / "TModSource"
             if shared_target.is_dir():
                 ensure_junction(repo_root / "TModSource", shared_target)
+        else:
+            for cand_name in ("Cirno9TerrariaPlainMods", "tPlainModLoader"):
+                cand_dir = repo_root.parent / cand_name
+                if cand_dir.is_dir():
+                    tpml_junction = cand_dir / "TModSource"
+                    if not tpml_junction.exists():
+                        ensure_junction(tpml_junction, repo_root / "TModSource")
         version_dir = repo_root / "TModSource" / mod_name / f"v{mod_ver}"
         extracted_dir = version_dir / "Extracted"
         source_dir = version_dir / "Source"
