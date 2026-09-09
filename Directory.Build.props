@@ -35,12 +35,12 @@
   </ItemGroup>
 
   <!-- 全局引入 tPlainModLoader 统一核心类库（排除核心自身、引导器与生成工具等基础设施） -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'tPlainModLoader' and '$(MSBuildProjectName)' != 'tPlainModLoader.Launcher' and '$(MSBuildProjectName)' != 'tPlainModLoaderInjector' and '$(MSBuildProjectName)' != 'TPML.HookGen' and '$(MSBuildProjectName)' != 'TPML.TerrariaHooks' and '$(MSBuildProjectName)' != 'TerrariaHooks' and '$(MSBuildProjectName)' != 'FastWin32' and '$(MSBuildProjectName)' != 'CommandHelp' and '$(MSBuildProjectName)' != '批量生成'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'tPlainModLoader' and '$(MSBuildProjectName)' != 'tPlainModLoader.Launcher' and '$(MSBuildProjectName)' != 'tPlainModLoaderInjector' and '$(MSBuildProjectName)' != 'TPML.HookGen' and '$(MSBuildProjectName)' != 'TPML.TerrariaHooks' and '$(MSBuildProjectName)' != 'TerrariaHooks' and '$(MSBuildProjectName)' != 'FastWin32' and '$(MSBuildProjectName)' != 'CommandHelp' and '$(MSBuildProjectName)' != '批量生成' and '$(MSBuildProjectName)' != 'FargoItems.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)tPlainModLoader\tPlainModLoader\tPlainModLoader.csproj" Private="false" />
   </ItemGroup>
 
   <!-- 全局引入 TerrariaHooks 强类型 Hook 支持（排除核心基础设施与生成工具本身） -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'TPML.TerrariaHooks' and '$(MSBuildProjectName)' != 'TerrariaHooks' and '$(MSBuildProjectName)' != 'TPML.HookGen' and '$(MSBuildProjectName)' != 'FastWin32' and '$(MSBuildProjectName)' != 'tPlainModLoader.Launcher' and '$(MSBuildProjectName)' != 'tPlainModLoaderInjector' and '$(MSBuildProjectName)' != 'CommandHelp' and '$(MSBuildProjectName)' != '批量生成'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'TPML.TerrariaHooks' and '$(MSBuildProjectName)' != 'TerrariaHooks' and '$(MSBuildProjectName)' != 'TPML.HookGen' and '$(MSBuildProjectName)' != 'FastWin32' and '$(MSBuildProjectName)' != 'tPlainModLoader.Launcher' and '$(MSBuildProjectName)' != 'tPlainModLoaderInjector' and '$(MSBuildProjectName)' != 'CommandHelp' and '$(MSBuildProjectName)' != '批量生成' and '$(MSBuildProjectName)' != 'FargoItems.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)tPlainModLoader\TPML.TerrariaHooks\TPML.TerrariaHooks.csproj" Private="false" />
   </ItemGroup>
 

@@ -2,7 +2,7 @@
 
 > 目标工程：`TPML.Content`  
 > 作者：SaintCirno9  
-> 配套架构：`docs/tPlainModLoader/TML_PATCH_EXTENSION_ARCHITECTURE.md` v1.1.0
+> 配套架构：`docs/TML_PATCH_EXTENSION_ARCHITECTURE.md` v1.1.0
 
 ---
 
@@ -81,7 +81,7 @@
 ## 5. 后续
 
 1. **Manifest 扫描器（已落地）**：`Scripts/inventory_tml_patches.py`  
-   产出 `docs/tPlainModLoader/TML_API_MANIFEST.md` + `.csv`。  
+   产出 `docs/TML_API_MANIFEST.md` + `.csv`。  
    用法：`uv run python Scripts/inventory_tml_patches.py`  
    数字是上界（字段/改可见性仍有噪声）；**真正可执行的是「高频类型 + extension」表**，不要按「仍缺 1914」开工。
 2. 下一优先：只从 Manifest「扩展方法候选」里按正在移植的模组挑，不要再猜。

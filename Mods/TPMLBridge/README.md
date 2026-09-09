@@ -20,4 +20,4 @@
 
 详细的协议定义、10 项核心 API 规范及 PowerShell / Python 自动化测试脚本，请参阅全局文档手册：
 
-👉 **[GABP 游戏自动化测试与调试指南 (docs/tPlainModLoader/GABP_AUTOMATION_GUIDE.md)](../../../docs/tPlainModLoader/GABP_AUTOMATION_GUIDE.md)**
+👉 **[GABP 游戏自动化测试与调试指南 (docs/GABP_AUTOMATION_GUIDE.md)](../../../docs/GABP_AUTOMATION_GUIDE.md)**

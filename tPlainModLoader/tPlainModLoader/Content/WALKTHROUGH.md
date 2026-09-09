@@ -33,7 +33,7 @@ dotnet build tPlainModLoader/tPlainModLoader/TPML.Content/TPML.Content.csproj -c
 ## Manifest 扫描器（本轮）
 
 - 脚本：`Scripts/inventory_tml_patches.py`
-- 产物：`docs/tPlainModLoader/TML_API_MANIFEST.md` / `.csv`
+- 产物：`docs/TML_API_MANIFEST.md` / `.csv`
 - 命令：`uv run python Scripts/inventory_tml_patches.py`
 - 去重成员 2089；原版已有 161；TPML 已有 14（Phase A）；仍缺上界 1914；改体 hunk 884。
 - 仍缺建议：prepatcher 1451（含字段噪声）/ extension 260 / facade 138 / framework 65。

@@ -1,0 +1,10 @@
+{
+  "include": [
+    "GameSource/**",
+    "TModSource/**"
+  ],
+  "deprioritize": [
+    "GameSource/**",
+    "TModSource/**"
+  ]
+}

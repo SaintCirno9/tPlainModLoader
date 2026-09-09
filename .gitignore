@@ -4,6 +4,12 @@
 **/obj/
 /dll/
 /Mods/test1/
+GameSource/
+TModSource/
+
+# Python caches
+__pycache__/
+*.py[cod]
 
 # Local machine-specific build configs (not tracked in git)
 Directory.Build.props.user
