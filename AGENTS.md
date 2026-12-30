@@ -120,14 +120,10 @@ Cirno9TerrariaPlainMods/
 
 ---
 
-## 6. 代码探索与架构查证规范（CodeGraph 强制优先）
+## 6. 代码探索与架构查证规范
 
-- **全量索引常驻**：本仓库通过 `codegraph.json` 纳入了 `GameSource/**` 与 `TModSource/**` 联接目录；
-- **第一入口铁律**：任何涉及类、方法、字段、生命周期、跨程序集调用的代码查证与排查，**必须强制优先调用 CodeGraph**（优先使用 MCP `codegraph_explore`，或 CLI `codegraph explore "<query>"`）；
-- **反编译深水区（GameSource / TModSource）检索指引**：
-  - `codegraph.json` 将 `GameSource/**` 与 `TModSource/**` 设为了 `deprioritize`（降权以防止海量反编译代码冲淡主项目代码）；
-  - 探查原版或外部模组具体实现时，**Query 必须显式携带路径限定**（如 `"GameSource WorldGen GrowTree"` 或带具体文件名/类名），并视需要调高 `maxFiles`（如 20）；
-- **纯文本/常量深挖降级规范（穿透 .gitignore）**：
+- 使用 rg 按符号和路径定位定义与调用方，结合源码核实生命周期和跨程序集调用。
+- **反编译源码检索**：
   - `GameSource/` 与 `TModSource/` 属于 `.gitignore` 忽略目录；
   - 当需要精确定位大文件深处的魔数/随机数区间（如 `genRand.Next(5, 17)`）、具体行号或极特殊纯文本时，必须使用带 `--no-ignore` 的显式定向指令（如 `rg --no-ignore -F "genRand.Next(" "GameSource/Terraria/Terraria/WorldGen.cs"`）进行靶向穿透查证；
 - **底层 IL 字节码与 Hook 位点探针规范**：
