@@ -34,7 +34,3 @@ Directory.Build.props.user
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# CodeGraph local index
-.codegraph/
-
