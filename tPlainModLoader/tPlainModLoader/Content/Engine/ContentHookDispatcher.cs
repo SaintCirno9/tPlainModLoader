@@ -28,8 +28,11 @@ namespace TPML.Content.Engine
         public static ModPlayer[] ActiveModPlayers { get; private set; } = Array.Empty<ModPlayer>();
         public static ModSystem[] ActiveModSystems { get; private set; } = Array.Empty<ModSystem>();
         public static GlobalItem[] ActiveGlobalItems { get; private set; } = Array.Empty<GlobalItem>();
+        internal static GlobalHooks<GlobalItem> ItemHooks { get; private set; } = new GlobalHooks<GlobalItem>(ActiveGlobalItems, (g, type) => g.AppliesToType(type));
         public static GlobalNPC[] ActiveGlobalNPCs { get; private set; } = Array.Empty<GlobalNPC>();
+        internal static GlobalHooks<GlobalNPC> NPCHooks { get; private set; } = new GlobalHooks<GlobalNPC>(ActiveGlobalNPCs, (g, type) => g.AppliesToType(type));
         public static GlobalProjectile[] ActiveGlobalProjectiles { get; private set; } = Array.Empty<GlobalProjectile>();
+        internal static GlobalHooks<GlobalProjectile> ProjectileHooks { get; private set; } = new GlobalHooks<GlobalProjectile>(ActiveGlobalProjectiles, (g, type) => g.AppliesToType(type));
 
         private static readonly ILogger Logger = LogManager.GetLogger("ContentHookDispatcher");
 
@@ -53,31 +56,37 @@ namespace TPML.Content.Engine
 
             lock (_syncLock)
             {
+                bool changed = false;
                 foreach (var item in contents)
                 {
                     if (item is ModPlayer player && !_modPlayers.Contains(player))
                     {
                         _modPlayers.Add(player);
+                        changed = true;
                     }
                     else if (item is ModSystem system && !_modSystems.Contains(system))
                     {
                         _modSystems.Add(system);
+                        changed = true;
                     }
                     else if (item is GlobalItem gItem && !_globalItems.Contains(gItem))
                     {
                         _globalItems.Add(gItem);
+                        changed = true;
                     }
                     else if (item is GlobalNPC gNpc && !_globalNPCs.Contains(gNpc))
                     {
                         _globalNPCs.Add(gNpc);
+                        changed = true;
                     }
                     else if (item is GlobalProjectile gProj && !_globalProjectiles.Contains(gProj))
                     {
                         _globalProjectiles.Add(gProj);
+                        changed = true;
                     }
                 }
 
-                CommitSnapshotsInternal();
+                if (changed) CommitSnapshotsInternal();
             }
 
             if (!_patchesApplied)
@@ -100,8 +109,11 @@ namespace TPML.Content.Engine
             ActiveModPlayers = _modPlayers.ToArray();
             ActiveModSystems = _modSystems.ToArray();
             ActiveGlobalItems = _globalItems.ToArray();
+            ItemHooks = new GlobalHooks<GlobalItem>(ActiveGlobalItems, (g, type) => g.AppliesToType(type));
             ActiveGlobalNPCs = _globalNPCs.ToArray();
+            NPCHooks = new GlobalHooks<GlobalNPC>(ActiveGlobalNPCs, (g, type) => g.AppliesToType(type));
             ActiveGlobalProjectiles = _globalProjectiles.ToArray();
+            ProjectileHooks = new GlobalHooks<GlobalProjectile>(ActiveGlobalProjectiles, (g, type) => g.AppliesToType(type));
         }
 
         public static void Clear()

@@ -24,7 +24,7 @@ namespace TPML.Content
     {
         private static readonly ILogger Logger = LogManager.GetLogger("BuffLoader");
 
-        public const int ModBuffOffset = 350;
+        public static readonly int ModBuffOffset = BuffID.Count;
         internal static readonly ContentRegistry<ModBuff> Registry = new ContentRegistry<ModBuff>(ModBuffOffset);
         private static readonly Dictionary<int, string> _descriptions = new Dictionary<int, string>();
 
@@ -36,9 +36,7 @@ namespace TPML.Content
         {
             if (buff == null) return 0;
 
-            int type = Registry.ReserveNextId();
-            buff.SetType(type);
-            Registry.Register(buff, type);
+            int type = Registry.RegisterNext(buff, static (value, id) => value.SetType(id));
 
             ModContent.RegisterBuffType(buff.GetType(), type);
 
@@ -96,7 +94,7 @@ namespace TPML.Content
             }
 
             // 自动递归扩容 BuffID.Sets
-            ArrayResizer.ResizeSets(typeof(BuffID.Sets), required, 300);
+            ArrayResizer.ResizeSets(typeof(BuffID.Sets), required, BuffID.Count);
 
             // 扩容 Lang._buffNameCache / Lang._buffDescriptionCache
             if (Lang._buffNameCache != null && Lang._buffNameCache.Length <= required)

@@ -62,9 +62,7 @@ namespace TPML.Content
 
             InitializeHooks();
 
-            int type = Registry.ReserveNextId();
-            tile.Type = type;
-            Registry.Register(tile, type);
+            int type = Registry.RegisterNext(tile, static (value, id) => value.Type = id);
 
             ModContent.RegisterTileType(tile.GetType(), type);
 
@@ -157,7 +155,7 @@ namespace TPML.Content
             }
 
             // 2. 递归扩容 TileID.Sets 及所有嵌套类 (如 Wiring, Conversion) 中的静态数组字段
-            ArrayResizer.ResizeSets(typeof(TileID.Sets), required, 693);
+            ArrayResizer.ResizeSets(typeof(TileID.Sets), required, TileID.Count);
 
             // 3. 全量反射扫描 Main、WorldGen 与 MapHelper 中与 Tile 关联的静态一维/二维数组并统一扩容
             ScanAndResizeStaticArrays(typeof(Main), required);

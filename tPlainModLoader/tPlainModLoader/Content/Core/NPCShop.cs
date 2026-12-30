@@ -86,7 +86,7 @@ namespace TPML.Content
         public override void Register()
         {
             NPCShopDatabase.Register(this);
-            foreach (var gNpc in ContentHookDispatcher.ActiveGlobalNPCs)
+            foreach (var gNpc in ContentHookDispatcher.NPCHooks.For(nameof(GlobalNPC.ModifyShop), NpcType))
             {
                 try
                 {

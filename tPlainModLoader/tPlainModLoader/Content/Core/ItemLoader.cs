@@ -26,7 +26,7 @@ namespace TPML.Content
     {
         private static readonly ILogger Logger = LogManager.GetLogger("ItemLoader");
 
-        public const int ModItemOffset = 6200;
+        public static readonly int ModItemOffset = Math.Max(6200, (int)ItemID.Count);
         internal static readonly ContentRegistry<ModItem> Registry = new ContentRegistry<ModItem>(ModItemOffset);
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Item, ModItem> _modItemInstances = new System.Runtime.CompilerServices.ConditionalWeakTable<Item, ModItem>();
         private static readonly Dictionary<int, string> _tooltips = new Dictionary<int, string>();
@@ -62,7 +62,7 @@ namespace TPML.Content
             }
             else
             {
-                foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+                foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.SetDefaults), self.type))
                 {
                     try { gItem.SetDefaults(self); } catch (Exception ex) { ModLoader.Log($"[ItemLoader] GlobalItem.SetDefaults 异常: {ex.Message}"); }
                 }
@@ -80,9 +80,7 @@ namespace TPML.Content
         {
             if (item == null) return 0;
 
-            int type = Registry.ReserveNextId();
-            item.SetType(type);
-            Registry.Register(item, type);
+            int type = Registry.RegisterNext(item, static (value, id) => value.SetType(id));
 
             ModContent.RegisterItemType(item.GetType(), type);
 
@@ -103,11 +101,7 @@ namespace TPML.Content
                 if (!string.IsNullOrEmpty(item.FullName))
                 {
                     ContentSamples.ItemPersistentIdsByNetIds[type] = item.FullName;
-                    ContentSamples.ItemNetIdsByPersistentIds[item.FullName] = type;
-                    if (!string.IsNullOrEmpty(item.Name) && !ContentSamples.ItemNetIdsByPersistentIds.ContainsKey(item.Name))
-                    {
-                        ContentSamples.ItemNetIdsByPersistentIds[item.Name] = type;
-                    }
+                    Registry.IndexPersistentName(ContentSamples.ItemNetIdsByPersistentIds, item, type);
                 }
             }
             catch (Exception ex)
@@ -150,7 +144,7 @@ namespace TPML.Content
             }
 
             // 自动递归扩容 ItemID.Sets 及其所有嵌套类中的数组字段
-            ArrayResizer.ResizeSets(typeof(ItemID.Sets), required, 5000);
+            ArrayResizer.ResizeSets(typeof(ItemID.Sets), required, ItemID.Count);
 
             // 扩容 ArmorSetBonuses.SetsContaining
             if (ArmorSetBonuses.SetsContaining != null && ArmorSetBonuses.SetsContaining.Length <= required)
@@ -165,7 +159,7 @@ namespace TPML.Content
             }
 
             // 自动递归扩容 PrefixLegacy.ItemSets 及其所有嵌套类中的数组字段
-            ArrayResizer.ResizeSets(typeof(Terraria.GameContent.Prefixes.PrefixLegacy.ItemSets), required, 5000);
+            ArrayResizer.ResizeSets(typeof(Terraria.GameContent.Prefixes.PrefixLegacy.ItemSets), required, ItemID.Count);
 
             // 扩容 Item.staff 与 Item.claw
             if (Item.staff != null && Item.staff.Length <= required)
@@ -521,7 +515,7 @@ namespace TPML.Content
 
                 EnsureTextureLoaded(template.Type);
 
-                foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+                foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.SetDefaults), item.type))
                 {
                     try { gItem.SetDefaults(item); } catch (Exception ex) { ModLoader.Log($"[ItemLoader] GlobalItem.SetDefaults 异常: {ex.Message}"); }
                 }
@@ -569,7 +563,7 @@ namespace TPML.Content
                 if (!modItem.CanUseItem(player)) return false;
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.CanUseItem), item.type))
             {
                 if (!gItem.CanUseItem(item, player)) return false;
             }
@@ -588,7 +582,7 @@ namespace TPML.Content
                 result = modItem.UseItem(player);
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.UseItem), item.type))
             {
                 bool? gResult = gItem.UseItem(item, player);
                 if (gResult.HasValue)
@@ -620,7 +614,7 @@ namespace TPML.Content
                     return false;
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.ConsumeItem), item.type))
             {
                 if (!gItem.ConsumeItem(item, player))
                     return false;
@@ -638,7 +632,7 @@ namespace TPML.Content
                 modItem.HoldItem(player);
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.HoldItem), item.type))
             {
                 gItem.HoldItem(item, player);
             }
@@ -653,7 +647,7 @@ namespace TPML.Content
                 modItem.UpdateInventory(player);
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.UpdateInventory), item.type))
             {
                 gItem.UpdateInventory(item, player);
             }
@@ -668,7 +662,7 @@ namespace TPML.Content
                 modItem.UpdateEquip(player);
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.UpdateEquip), item.type))
             {
                 gItem.UpdateEquip(item, player);
             }
@@ -683,7 +677,7 @@ namespace TPML.Content
                 modItem.ModifyTooltips(tooltips);
             }
 
-            foreach (var gItem in ContentHookDispatcher.ActiveGlobalItems)
+            foreach (var gItem in ContentHookDispatcher.ItemHooks.For(nameof(GlobalItem.ModifyTooltips), item.type))
             {
                 gItem.ModifyTooltips(item, tooltips);
             }

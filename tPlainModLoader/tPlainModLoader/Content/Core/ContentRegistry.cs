@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Threading;
+using TPML.Core.Logging;
 
 namespace TPML.Content.Core
 {
@@ -14,6 +14,8 @@ namespace TPML.Content.Core
         private readonly ConcurrentDictionary<int, T> _byType;
         private readonly ConcurrentDictionary<string, int> _byName;
         private readonly ConcurrentDictionary<int, string> _displayNames;
+        private readonly object _gate = new object();
+        private static readonly ILogger Logger = LogManager.GetLogger("ContentRegistry");
         private int _nextId;
 
         public int Offset { get; }
@@ -31,22 +33,60 @@ namespace TPML.Content.Core
             _displayNames = new ConcurrentDictionary<int, string>();
         }
 
-        public int ReserveNextId() => Interlocked.Increment(ref _nextId) - 1;
+        public int ReserveNextId() { lock (_gate) return _nextId++; }
 
-        public void ResetNextId() => _nextId = Offset;
+        public void ResetNextId() { lock (_gate) _nextId = Offset; }
 
-        public void Register(T item, int type)
+        public void Register(T item, int type) => Register(item, type, null);
+
+        internal int RegisterNext(T item, Action<T, int> assign)
         {
-            if (item == null) return;
-            _byType[type] = item;
-            if (!string.IsNullOrEmpty(item.FullName))
+            lock (_gate) return Register(item, _nextId, assign);
+        }
+
+        private int Register(T item, int type, Action<T, int> assign)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            string fullName = item.FullName;
+            string name = item.Name;
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(fullName))
+                throw new ArgumentException("内容名称不能为空", nameof(item));
+
+            lock (_gate)
             {
-                _byName[item.FullName] = type;
+                if (type < Offset || _byType.ContainsKey(type))
+                    throw new InvalidOperationException($"{typeof(T).Name} ID {type} 越界或重复，无法注册 {fullName}");
+                if (_byName.ContainsKey(fullName))
+                    throw new InvalidOperationException($"{typeof(T).Name} 完整名称重复: {fullName}");
+
+                int next = Math.Max(_nextId, checked(type + 1));
+                assign?.Invoke(item, type);
+                _nextId = next;
+                _byType[type] = item;
+                _byName[fullName] = type;
+                if (!string.Equals(name, fullName, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_byName.TryGetValue(name, out int existing))
+                    {
+                        if (existing != 0)
+                            Logger.Warn($"{typeof(T).Name} 短名 {name} 冲突: {_byType[existing].FullName} 与 {fullName}，请使用完整名称");
+                        _byName[name] = 0;
+                    }
+                    else
+                        _byName[name] = type;
+                }
+                return type;
             }
-            if (!string.IsNullOrEmpty(item.Name))
-            {
-                _byName[item.Name] = type;
-            }
+        }
+
+        internal void IndexPersistentName(IDictionary<string, int> index, T item, int type)
+        {
+            index[item.FullName] = type;
+            if (index.TryGetValue(item.Name, out int existing) && existing < Offset) return;
+            if (GetType(item.Name) == type)
+                index[item.Name] = type;
+            else
+                index.Remove(item.Name);
         }
 
         public T Get(int type)
@@ -59,28 +99,12 @@ namespace TPML.Content.Core
         public int GetType(string modName, string name)
         {
             if (string.IsNullOrEmpty(name)) return 0;
-            if (!string.IsNullOrEmpty(modName) && _byName.TryGetValue($"{modName}/{name}", out int type))
-            {
-                return type;
-            }
-            if (_byName.TryGetValue(name, out int fallbackType))
-            {
-                return fallbackType;
-            }
-            return 0;
+            return GetType(string.IsNullOrEmpty(modName) ? name : $"{modName}/{name}");
         }
 
         public int GetType(string fullName)
         {
-            if (string.IsNullOrEmpty(fullName)) return 0;
-            if (_byName.TryGetValue(fullName, out int type)) return type;
-            int idx = fullName.IndexOf('/');
-            if (idx >= 0 && idx < fullName.Length - 1)
-            {
-                string shortName = fullName.Substring(idx + 1);
-                if (_byName.TryGetValue(shortName, out int shortType)) return shortType;
-            }
-            return 0;
+            return !string.IsNullOrEmpty(fullName) && _byName.TryGetValue(fullName, out int type) ? type : 0;
         }
 
         public string GetDisplayName(int type)
@@ -98,10 +122,13 @@ namespace TPML.Content.Core
 
         public void Clear()
         {
-            _byType.Clear();
-            _byName.Clear();
-            _displayNames.Clear();
-            _nextId = Offset;
+            lock (_gate)
+            {
+                _byType.Clear();
+                _byName.Clear();
+                _displayNames.Clear();
+                _nextId = Offset;
+            }
         }
     }
 }

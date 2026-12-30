@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using TPML.Core.Logging;
 
 namespace TPML.Core.IO
 {
@@ -24,9 +25,16 @@ namespace TPML.Core.IO
                 Directory.CreateDirectory(directory);
             }
 
-            string tmpPath = path + ".tmp";
-            File.WriteAllText(tmpPath, contents ?? string.Empty, encoding);
-            Replace(tmpPath, path);
+            string tmpPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(tmpPath, contents ?? string.Empty, encoding);
+                Replace(tmpPath, path);
+            }
+            finally
+            {
+                TryDelete(tmpPath);
+            }
         }
 
         /// <summary>
@@ -38,24 +46,9 @@ namespace TPML.Core.IO
             if (string.IsNullOrEmpty(destinationPath)) throw new ArgumentNullException(nameof(destinationPath));
 
             if (File.Exists(destinationPath))
-            {
-                try
-                {
-                    File.Replace(sourceTempPath, destinationPath, destinationPath + ".bak", true);
-                    TryDelete(destinationPath + ".bak");
-                    return;
-                }
-                catch (PlatformNotSupportedException)
-                {
-                }
-                catch (IOException)
-                {
-                }
-
-                TryDelete(destinationPath);
-            }
-
-            File.Move(sourceTempPath, destinationPath);
+                File.Replace(sourceTempPath, destinationPath, destinationPath + ".bak", true);
+            else
+                File.Move(sourceTempPath, destinationPath);
         }
 
         /// <summary>
@@ -78,15 +71,17 @@ namespace TPML.Core.IO
                 File.Move(path, backup);
                 return backup;
             }
-            catch
+            catch (Exception moveError)
             {
+                LogManager.GetLogger("AtomicFile").Warn($"损坏文件无法移动，尝试复制 {path}: {moveError.Message}");
                 try
                 {
                     File.Copy(path, backup);
                     return backup;
                 }
-                catch
+                catch (Exception error)
                 {
+                    LogManager.GetLogger("AtomicFile").Error($"无法备份损坏文件 {path}", error);
                     return null;
                 }
             }
@@ -98,8 +93,9 @@ namespace TPML.Core.IO
             {
                 if (File.Exists(path)) File.Delete(path);
             }
-            catch
+            catch (Exception error)
             {
+                LogManager.GetLogger("AtomicFile").Warn($"无法清理临时文件 {path}: {error.Message}");
             }
         }
     }

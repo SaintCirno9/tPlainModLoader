@@ -34,7 +34,7 @@ namespace TPML.Content
             lock (_registryLock)
             {
                 if (_mods.TryGetValue(mod.Name, out Mod existing) && !ReferenceEquals(existing, mod))
-                    return;
+                    throw new InvalidOperationException($"模组名称重复: {mod.Name}");
 
                 _mods[mod.Name] = mod;
                 _instances[mod.GetType()] = mod;
@@ -114,10 +114,10 @@ namespace TPML.Content
 
                 foreach (var item in _allContent)
                 {
-                    if (item is T match || item.GetType().FullName == typeof(T).FullName)
+                    if (item is T match)
                     {
                         _instances[typeof(T)] = item;
-                        return item as T;
+                        return match;
                     }
                 }
             }
@@ -138,12 +138,12 @@ namespace TPML.Content
 
             foreach (var item in _allContent)
             {
-                if ((item is T || item.GetType().FullName == typeof(T).FullName) && item is ModType mt)
+                if (item is T match && item is ModType mt)
                 {
                     if (string.Equals(mt.Mod?.Name, modName, StringComparison.OrdinalIgnoreCase) &&
                         string.Equals(mt.Name, contentName, StringComparison.OrdinalIgnoreCase))
                     {
-                        value = item as T;
+                        value = match;
                         return true;
                     }
                 }
@@ -173,15 +173,6 @@ namespace TPML.Content
             if (_itemTypes.TryGetValue(typeof(T), out int id))
                 return id;
 
-            foreach (var kvp in _itemTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _itemTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
-
             var instance = GetInstance<T>();
             if (instance != null)
             {
@@ -200,15 +191,6 @@ namespace TPML.Content
         {
             if (_npcTypes.TryGetValue(typeof(T), out int id))
                 return id;
-
-            foreach (var kvp in _npcTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _npcTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
 
             var instance = GetInstance<T>();
             if (instance != null)
@@ -229,15 +211,6 @@ namespace TPML.Content
             if (_projTypes.TryGetValue(typeof(T), out int id))
                 return id;
 
-            foreach (var kvp in _projTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _projTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
-
             var instance = GetInstance<T>();
             if (instance != null)
             {
@@ -256,15 +229,6 @@ namespace TPML.Content
         {
             if (_buffTypes.TryGetValue(typeof(T), out int id))
                 return id;
-
-            foreach (var kvp in _buffTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _buffTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
 
             var instance = GetInstance<T>();
             if (instance != null)
@@ -287,15 +251,6 @@ namespace TPML.Content
             if (_tileTypes.TryGetValue(typeof(T), out int id))
                 return id;
 
-            foreach (var kvp in _tileTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _tileTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
-
             var instance = GetInstance<T>();
             if (instance != null)
             {
@@ -314,15 +269,6 @@ namespace TPML.Content
         {
             if (_tileEntityTypes.TryGetValue(typeof(T), out int id))
                 return id;
-
-            foreach (var kvp in _tileEntityTypes)
-            {
-                if (kvp.Key.FullName == typeof(T).FullName || kvp.Key.Name == typeof(T).Name)
-                {
-                    _tileEntityTypes[typeof(T)] = kvp.Value;
-                    return kvp.Value;
-                }
-            }
 
             var instance = GetInstance<T>();
             if (instance != null)

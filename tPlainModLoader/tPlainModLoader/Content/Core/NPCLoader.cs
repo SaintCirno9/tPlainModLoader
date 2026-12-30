@@ -25,7 +25,7 @@ namespace TPML.Content
     {
         private static readonly ILogger Logger = LogManager.GetLogger("NPCLoader");
 
-        public const int ModNPCOffset = 700;
+        public static readonly int ModNPCOffset = Math.Max(700, (int)NPCID.Count);
         internal static readonly ContentRegistry<ModNPC> Registry = new ContentRegistry<ModNPC>(ModNPCOffset);
         private static readonly ConditionalWeakTable<NPC, ModNPC> _modNPCInstances = new ConditionalWeakTable<NPC, ModNPC>();
         private static readonly Dictionary<string, int> _headSlots = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -45,7 +45,8 @@ namespace TPML.Content
             {
                 if (_hooksInitialized) return;
 
-                On_NPC.UpdateNPC += Hook_UpdateNPC;
+                On_NPC.AI += Hook_AI;
+                On_NPC.checkDead += Hook_CheckDead;
                 On_NPC.SetDefaults += Hook_SetDefaults;
                 On_NPC.NewNPC += Hook_NewNPC;
 
@@ -53,13 +54,76 @@ namespace TPML.Content
             }
         }
 
-        private static void Hook_UpdateNPC(On_NPC.orig_UpdateNPC orig, NPC self, int i)
+        private static void Hook_AI(On_NPC.orig_AI orig, NPC self)
         {
-            orig(self, i);
+            int type = self.type;
+            var hooks = ContentHookDispatcher.NPCHooks;
+            var mod = type >= ModNPCOffset ? GetModNPC(self) : null;
+            bool allow = true;
+            foreach (var global in hooks.For(nameof(GlobalNPC.PreAI), type))
+            {
+                try { allow &= global.PreAI(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.PreAI 异常", ex); }
+            }
+            if (allow && (mod == null || mod.PreAI()))
+            {
+                if (mod != null && mod.AIType > 0)
+                {
+                    int savedType = self.type;
+                    try
+                    {
+                        self.type = mod.AIType;
+                        orig(self);
+                    }
+                    finally { self.type = savedType; }
+                }
+                else
+                    orig(self);
+
+                mod?.AI();
+                foreach (var global in hooks.For(nameof(GlobalNPC.AI), type))
+                {
+                    try { global.AI(self); }
+                    catch (Exception ex) { Logger.Error($"{global.FullName}.AI 异常", ex); }
+                }
+            }
+            mod?.PostAI();
+            foreach (var global in hooks.For(nameof(GlobalNPC.PostAI), type))
+            {
+                try { global.PostAI(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.PostAI 异常", ex); }
+            }
+        }
+
+        private static void Hook_CheckDead(On_NPC.orig_checkDead orig, NPC self)
+        {
+            if (!self.active || self.life > 0 || (self.realLife >= 0 && self.realLife != self.whoAmI))
+            {
+                orig(self);
+                return;
+            }
+            var mod = GetModNPC(self);
+            bool allow = mod?.CheckDead() ?? true;
+            foreach (var global in ContentHookDispatcher.NPCHooks.For(nameof(GlobalNPC.CheckDead), self.type))
+            {
+                try { allow &= global.CheckDead(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.CheckDead 异常", ex); }
+            }
+            if (!allow) return;
+            int type = self.type;
+            orig(self);
+            if (self.active || Main.netMode == NetmodeID.MultiplayerClient) return;
+            mod?.OnKill();
+            foreach (var global in ContentHookDispatcher.NPCHooks.For(nameof(GlobalNPC.OnKill), type))
+            {
+                try { global.OnKill(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.OnKill 异常", ex); }
+            }
         }
 
         private static void Hook_SetDefaults(On_NPC.orig_SetDefaults orig, NPC self, int Type, NPCSpawnParams spawnparams)
         {
+            _modNPCInstances.Remove(self);
             orig(self, Type, spawnparams);
             if (Type >= ModNPCOffset)
             {
@@ -67,7 +131,7 @@ namespace TPML.Content
             }
             else
             {
-                foreach (var gNpc in ContentHookDispatcher.ActiveGlobalNPCs)
+                foreach (var gNpc in ContentHookDispatcher.NPCHooks.For(nameof(GlobalNPC.SetDefaults), self.type))
                 {
                     try { gNpc.SetDefaults(self); } catch (Exception ex) { ModLoader.Log($"[NPCLoader] GlobalNPC.SetDefaults 异常: {ex.Message}"); }
                 }
@@ -77,16 +141,17 @@ namespace TPML.Content
         private static int Hook_NewNPC(On_NPC.orig_NewNPC orig,
             Terraria.DataStructures.IEntitySource source, int X, int Y, int Type, int Start, float ai0, float ai1, float ai2, float ai3, int Target)
         {
-            return orig(source, X, Y, Type, Start, ai0, ai1, ai2, ai3, Target);
+            int index = orig(source, X, Y, Type, Start, ai0, ai1, ai2, ai3, Target);
+            if (index >= 0 && index < Main.maxNPCs && Main.npc[index]?.active == true)
+                GetModNPC(Main.npc[index])?.OnSpawn(source);
+            return index;
         }
 
         public static int Register(ModNPC npc)
         {
             if (npc == null) return 0;
 
-            int type = Registry.ReserveNextId();
-            npc.SetType(type);
-            Registry.Register(npc, type);
+            int type = Registry.RegisterNext(npc, static (value, id) => value.SetType(id));
 
             ModContent.RegisterNPCType(npc.GetType(), type);
 
@@ -106,11 +171,7 @@ namespace TPML.Content
                 if (!string.IsNullOrEmpty(npc.FullName))
                 {
                     ContentSamples.NpcPersistentIdsByNetIds[type] = npc.FullName;
-                    ContentSamples.NpcNetIdsByPersistentIds[npc.FullName] = type;
-                    if (!string.IsNullOrEmpty(npc.Name) && !ContentSamples.NpcNetIdsByPersistentIds.ContainsKey(npc.Name))
-                    {
-                        ContentSamples.NpcNetIdsByPersistentIds[npc.Name] = type;
-                    }
+                    Registry.IndexPersistentName(ContentSamples.NpcNetIdsByPersistentIds, npc, type);
                 }
             }
             catch (Exception ex)
@@ -157,7 +218,7 @@ namespace TPML.Content
             }
 
             // 自动递归扩容 NPCID.Sets 及其所有嵌套类中的数组字段
-            ArrayResizer.ResizeSets(typeof(NPCID.Sets), required, 500);
+            ArrayResizer.ResizeSets(typeof(NPCID.Sets), required, NPCID.Count);
 
             // 扩容 Lang._npcNameCache
             if (Lang._npcNameCache != null && Lang._npcNameCache.Length <= required)
@@ -243,7 +304,7 @@ namespace TPML.Content
                 }
             }
 
-            foreach (var gNpc in ContentHookDispatcher.ActiveGlobalNPCs)
+            foreach (var gNpc in ContentHookDispatcher.NPCHooks.For(nameof(GlobalNPC.SetDefaults), npc.type))
             {
                 try { gNpc.SetDefaults(npc); } catch (Exception ex) { ModLoader.Log($"[NPCLoader] GlobalNPC.SetDefaults 异常: {ex.Message}"); }
             }

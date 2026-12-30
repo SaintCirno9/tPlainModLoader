@@ -9,6 +9,9 @@ namespace TPML.Content
     /// </summary>
     public abstract class GlobalItem : ModType
     {
+        /// <summary>仅按内容类型筛选，结果缓存至下一次注册表更新。</summary>
+        public virtual bool AppliesToType(int type) => true;
+
         public virtual void SetDefaults(Item item)
         {
         }

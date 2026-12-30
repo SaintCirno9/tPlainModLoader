@@ -26,7 +26,7 @@ namespace TPML.Content
     {
         private static readonly ILogger Logger = LogManager.GetLogger("ProjectileLoader");
 
-        public const int ModProjectileOffset = 1500;
+        public static readonly int ModProjectileOffset = Math.Max(1500, (int)ProjectileID.Count);
         internal static readonly ContentRegistry<ModProjectile> Registry = new ContentRegistry<ModProjectile>(ModProjectileOffset);
         private static readonly ConditionalWeakTable<Projectile, ModProjectile> _modProjInstances = new ConditionalWeakTable<Projectile, ModProjectile>();
 
@@ -91,36 +91,42 @@ namespace TPML.Content
 
         private static void Hook_AI(On_Projectile.orig_AI orig, Projectile self)
         {
-            var globals = ContentHookDispatcher.ActiveGlobalProjectiles;
-            for (int k = 0; k < globals.Length; k++)
+            int type = self.type;
+            var hooks = ContentHookDispatcher.ProjectileHooks;
+            var mod = type >= ModProjectileOffset ? GetModProjectile(self) : null;
+            bool allow = true;
+            foreach (var global in hooks.For(nameof(GlobalProjectile.PreAI), type))
             {
-                try { globals[k].PreAI(self); } catch (Exception ex) { ModLoader.Log($"[ProjectileLoader] GlobalProjectile.PreAI 异常: {ex.Message}"); }
+                try { allow &= global.PreAI(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.PreAI 异常", ex); }
             }
-
-            ModProjectile modProj = GetModProjectile(self);
-            if (modProj != null)
+            if (allow && (mod == null || mod.PreAI()))
             {
-                if (modProj.PreAI())
+                if (mod != null && mod.AIType > 0)
                 {
                     int savedType = self.type;
-                    if (modProj.AIType > 0)
+                    try
                     {
-                        self.type = modProj.AIType;
+                        self.type = mod.AIType;
+                        orig(self);
                     }
-                    orig(self);
-                    self.type = savedType;
-                    modProj.AI();
+                    finally { self.type = savedType; }
                 }
-                modProj.PostAI();
-            }
-            else
-            {
-                orig(self);
-            }
+                else
+                    orig(self);
 
-            for (int k = 0; k < globals.Length; k++)
+                mod?.AI();
+                foreach (var global in hooks.For(nameof(GlobalProjectile.AI), type))
+                {
+                    try { global.AI(self); }
+                    catch (Exception ex) { Logger.Error($"{global.FullName}.AI 异常", ex); }
+                }
+            }
+            mod?.PostAI();
+            foreach (var global in hooks.For(nameof(GlobalProjectile.PostAI), type))
             {
-                try { globals[k].PostAI(self); } catch (Exception ex) { ModLoader.Log($"[ProjectileLoader] GlobalProjectile.PostAI 异常: {ex.Message}"); }
+                try { global.PostAI(self); }
+                catch (Exception ex) { Logger.Error($"{global.FullName}.PostAI 异常", ex); }
             }
         }
 
@@ -145,7 +151,7 @@ namespace TPML.Content
                     }
                 }
 
-                foreach (var gProj in ContentHookDispatcher.ActiveGlobalProjectiles)
+                foreach (var gProj in ContentHookDispatcher.ProjectileHooks.For(nameof(GlobalProjectile.OnKill), self.type))
                 {
                     try { gProj.OnKill(self, self.timeLeft); } catch (Exception ex) { ModLoader.Log($"[ProjectileLoader] GlobalProjectile.OnKill 异常: {ex.Message}"); }
                 }
@@ -162,7 +168,7 @@ namespace TPML.Content
                 Projectile proj = Main.projectile[result];
                 if (proj != null && proj.active)
                 {
-                    foreach (var gProj in ContentHookDispatcher.ActiveGlobalProjectiles)
+                    foreach (var gProj in ContentHookDispatcher.ProjectileHooks.For(nameof(GlobalProjectile.OnSpawn), proj.type))
                     {
                         try { gProj.OnSpawn(proj, spawnSource); } catch (Exception ex) { ModLoader.Log($"[ProjectileLoader] GlobalProjectile.OnSpawn 异常: {ex.Message}"); }
                     }
@@ -182,9 +188,7 @@ namespace TPML.Content
 
             InitializeHooks();
 
-            int type = Registry.ReserveNextId();
-            proj.SetType(type);
-            Registry.Register(proj, type);
+            int type = Registry.RegisterNext(proj, static (value, id) => value.SetType(id));
 
             ModContent.RegisterProjectileType(proj.GetType(), type);
 
@@ -253,58 +257,7 @@ namespace TPML.Content
             }
 
             // 自动递归扩容 ProjectileID.Sets
-            ArrayResizer.ResizeSets(typeof(ProjectileID.Sets), required, 500);
-
-            // 关键 Sets 数组模组 ID 默认值补全（防止 0 默认值导致 Update 阶段 oldPos 越界崩溃与轨迹误判）
-            if (ProjectileID.Sets.TrailingMode != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.TrailingMode.Length; i++)
-                {
-                    if (ProjectileID.Sets.TrailingMode[i] == 0) ProjectileID.Sets.TrailingMode[i] = -1;
-                }
-            }
-            if (ProjectileID.Sets.TrailCacheLength != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.TrailCacheLength.Length; i++)
-                {
-                    if (ProjectileID.Sets.TrailCacheLength[i] == 0) ProjectileID.Sets.TrailCacheLength[i] = 10;
-                }
-            }
-            if (ProjectileID.Sets.DrawScreenCheckFluff != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.DrawScreenCheckFluff.Length; i++)
-                {
-                    if (ProjectileID.Sets.DrawScreenCheckFluff[i] == 0) ProjectileID.Sets.DrawScreenCheckFluff[i] = 480;
-                }
-            }
-            if (ProjectileID.Sets.YoyosLifeTimeMultiplier != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.YoyosLifeTimeMultiplier.Length; i++)
-                {
-                    if (ProjectileID.Sets.YoyosLifeTimeMultiplier[i] == 0f) ProjectileID.Sets.YoyosLifeTimeMultiplier[i] = -1f;
-                }
-            }
-            if (ProjectileID.Sets.YoyosMaximumRange != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.YoyosMaximumRange.Length; i++)
-                {
-                    if (ProjectileID.Sets.YoyosMaximumRange[i] == 0f) ProjectileID.Sets.YoyosMaximumRange[i] = 200f;
-                }
-            }
-            if (ProjectileID.Sets.YoyosTopSpeed != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.YoyosTopSpeed.Length; i++)
-                {
-                    if (ProjectileID.Sets.YoyosTopSpeed[i] == 0f) ProjectileID.Sets.YoyosTopSpeed[i] = 10f;
-                }
-            }
-            if (ProjectileID.Sets.SummonTagDamageMultiplier != null)
-            {
-                for (int i = ProjectileID.Count; i < ProjectileID.Sets.SummonTagDamageMultiplier.Length; i++)
-                {
-                    if (ProjectileID.Sets.SummonTagDamageMultiplier[i] == 0f) ProjectileID.Sets.SummonTagDamageMultiplier[i] = 1f;
-                }
-            }
+            ArrayResizer.ResizeSets(typeof(ProjectileID.Sets), required, ProjectileID.Count);
 
             // 扩容 Lang._projectileNameCache
             if (Lang._projectileNameCache != null && Lang._projectileNameCache.Length <= required)
@@ -399,7 +352,7 @@ namespace TPML.Content
 
         private static void TriggerGlobalProjectiles(Projectile proj)
         {
-            foreach (var gProj in ContentHookDispatcher.ActiveGlobalProjectiles)
+            foreach (var gProj in ContentHookDispatcher.ProjectileHooks.For(nameof(GlobalProjectile.SetDefaults), proj.type))
             {
                 try { gProj.SetDefaults(proj); }
                 catch (Exception ex) { ModLoader.Log($"[ProjectileLoader] GlobalProjectile.SetDefaults 异常: {ex.Message}"); }

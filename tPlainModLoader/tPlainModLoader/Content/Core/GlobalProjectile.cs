@@ -10,6 +10,9 @@ namespace TPML.Content
     /// </summary>
     public abstract class GlobalProjectile : ModType
     {
+        /// <summary>仅按内容类型筛选，结果缓存至下一次注册表更新。</summary>
+        public virtual bool AppliesToType(int type) => true;
+
         public virtual bool InstancePerEntity => false;
 
         public virtual void SetDefaults(Projectile projectile)
