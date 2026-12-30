@@ -19,8 +19,6 @@ namespace FargoItems.Content.Items.Explosives
 
         public override void SetDefaults()
         {
-            Item.width = 11;
-            Item.height = 11;
             Item.damage = 10;
             Item.noMelee = true;
             Item.consumable = true;

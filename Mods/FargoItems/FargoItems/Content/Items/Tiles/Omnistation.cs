@@ -13,8 +13,6 @@ namespace FargoItems.Content.Items.Tiles
 
         public override void SetDefaults()
         {
-            Item.width = 20;
-            Item.height = 20;
             Item.useTurn = true;
             Item.autoReuse = true;
             Item.useAnimation = 15;

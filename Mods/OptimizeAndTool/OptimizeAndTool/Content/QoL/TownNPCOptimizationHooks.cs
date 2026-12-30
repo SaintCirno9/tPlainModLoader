@@ -605,7 +605,7 @@ namespace OptimizeAndTool.Content.QoL
                     }
 
                     // 检查玩家金钱是否足够
-                    long totalMoney = Terraria.Utils.CoinsCount(out _, self.inventory);
+                    long totalMoney = Terraria.Utils.CoinsCount(self.inventory);
                     if (totalMoney >= healCost)
                     {
                         Main.NPCChatText_DoNurseHeal(healCost);

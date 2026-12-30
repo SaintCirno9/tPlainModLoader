@@ -35,8 +35,6 @@ namespace FargoItems.Content.Items.Renewals
 
         public override void SetDefaults()
         {
-            Item.width = 20;
-            Item.height = 26;
             Item.maxStack = 99;
             Item.consumable = true;
             Item.useStyle = ItemUseStyleID.Swing;

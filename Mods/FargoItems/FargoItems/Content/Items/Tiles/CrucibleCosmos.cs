@@ -26,8 +26,6 @@ namespace FargoItems.Content.Items.Tiles
 
         public override void SetDefaults()
         {
-            Item.width = 28;
-            Item.height = 14;
             Item.rare = ItemRarityID.Red;
             Item.maxStack = 99;
             Item.useTurn = true;

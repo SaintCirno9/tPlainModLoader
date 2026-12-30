@@ -179,7 +179,7 @@ namespace OptimizeAndTool.Content.QoL
                 return false;
 
             // 2. 统计存钱罐中现有的钱币总价值并计算合并总值
-            long currentBankValue = Terraria.Utils.CoinsCount(out bool overflow, bankInv);
+            long currentBankValue = Terraria.Utils.CoinsCount(bankInv);
             long totalValue = currentBankValue + incomingCoinValue;
 
             // 3. 记录存钱罐中原本存放钱币的格子（按类型映射或槽位列表）

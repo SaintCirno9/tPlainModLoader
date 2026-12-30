@@ -410,8 +410,6 @@ namespace OptimizeAndTool.Content.Storage.AccessoryBox
 
             if (Item != null)
             {
-                Item.width = 28;
-                Item.height = 28;
                 Item.maxStack = 1;
                 Item.rare = 2;
                 Item.value = Item.sellPrice(0, 1, 0, 0);

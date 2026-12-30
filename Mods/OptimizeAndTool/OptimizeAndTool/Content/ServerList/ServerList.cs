@@ -106,7 +106,7 @@ namespace OptimizeAndTool.Content.ServerList
             Main.getIP = si.ip;
             Netplay.ListenPort = si.port;
             Main.autoPass = false;
-            Netplay.SetRemoteIPAsync(Main.getIP, new Action(Main.StartClientGameplay));
+            Netplay.SetRemoteIPAsync(Main.getIP);
             Main.menuMode = 14;
             Main.statusText = Language.GetTextValue("Net.ConnectingTo", Main.getIP);
         }

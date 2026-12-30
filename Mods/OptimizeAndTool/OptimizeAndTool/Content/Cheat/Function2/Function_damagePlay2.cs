@@ -66,14 +66,14 @@ namespace OptimizeAndTool.Content.Cheat.Function2
             {
                 for (int i = 0; i < 255; ++i)
                 {
-                    NetMessage.SendPlayerHurt(i, reason, damagePlay_damage.val, -1, true, true, -1, -1, -1);
+                    NetMessage.SendPlayerHurt(i, reason, damagePlay_damage.val, -1, critical: true, pvp: true);
                 }
             }
             else
             {
                 if (damagePlay_play.val < 0) return;
 
-                NetMessage.SendPlayerHurt(damagePlay_play.val, reason, damagePlay_damage.val, -1, true, true, -1, -1, -1);
+                NetMessage.SendPlayerHurt(damagePlay_play.val, reason, damagePlay_damage.val, -1, critical: true, pvp: true);
             }
         }
 

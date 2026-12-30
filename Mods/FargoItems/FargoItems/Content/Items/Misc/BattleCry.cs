@@ -21,8 +21,6 @@ namespace FargoItems.Content.Items.Misc
 
         public override void SetDefaults()
         {
-            Item.width = 28;
-            Item.height = 38;
             Item.value = Item.sellPrice(0, 0, 2);
             Item.rare = ItemRarityID.Pink;
             Item.useAnimation = 30;

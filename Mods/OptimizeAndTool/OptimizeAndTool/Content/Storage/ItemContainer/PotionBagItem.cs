@@ -32,8 +32,6 @@ namespace OptimizeAndTool.Content.Storage.ItemContainer
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.width = 48;
-            Item.height = 42;
             Item.maxStack = 1;
             Item.rare = 10;
             Item.value = Item.sellPrice(0, 0, 30, 0);

@@ -21,8 +21,6 @@ namespace FargoItems.Content.Items.Ammos
         {
             Item.CloneDefaults(AmmunitionItem);
             Item.type = Type;
-            Item.width = 26;
-            Item.height = 26;
             Item.consumable = false;
             Item.maxStack = 1;
             Item.value *= 3996;

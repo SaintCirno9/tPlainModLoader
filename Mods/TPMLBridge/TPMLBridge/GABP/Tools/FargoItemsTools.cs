@@ -708,9 +708,8 @@ namespace TPMLBridge.GABP.Tools
             // 如果当前手持不是 AutoHouse，在玩家背包第 0 格放置 AutoHouse
             if (player.HeldItem == null || player.HeldItem.type != autoHouseItemId)
             {
-                player.inventory[0].SetDefaults(autoHouseItemId);
-                player.inventory[0].stack = 10;
-                player.selectedItem = 0;
+                if (!TryEquipTestItem(player, autoHouseItemId))
+                    return new { inWorld = true, success = false, message = "暂时无法切换快捷栏，请停止使用物品后重试" };
             }
 
             int initialStack = player.HeldItem.stack;
@@ -838,9 +837,8 @@ namespace TPMLBridge.GABP.Tools
             else
                 targetItemType = ModContent.ItemType("FargoItems", "InstaBridge");
 
-            player.inventory[0].SetDefaults(targetItemType);
-            player.inventory[0].stack = 10;
-            player.selectedItem = 0;
+            if (!TryEquipTestItem(player, targetItemType))
+                return new { inWorld = true, success = false, message = "暂时无法切换快捷栏，请停止使用物品后重试" };
 
             Vector2 mouseWorld = new Vector2(player.Center.X + (isMini || isMiniDirt ? 100f : 0f), yPos * 16f);
             Main.mouseX = (int)(mouseWorld.X - Main.screenPosition.X);
@@ -934,9 +932,8 @@ namespace TPMLBridge.GABP.Tools
             int yPos = targetY ?? (int)(player.position.Y / 16f);
             int targetItemType = ModContent.ItemType("FargoItems", "InstaTrack");
 
-            player.inventory[0].SetDefaults(targetItemType);
-            player.inventory[0].stack = 10;
-            player.selectedItem = 0;
+            if (!TryEquipTestItem(player, targetItemType))
+                return new { inWorld = true, success = false, message = "暂时无法切换快捷栏，请停止使用物品后重试" };
 
             Vector2 mouseWorld = new Vector2(player.Center.X, yPos * 16f);
             Main.mouseX = (int)(mouseWorld.X - Main.screenPosition.X);
@@ -993,9 +990,8 @@ namespace TPMLBridge.GABP.Tools
             int originY = targetY ?? (int)(player.position.Y / 16f);
             int targetItemType = ModContent.ItemType("FargoItems", "InstaPond");
 
-            player.inventory[0].SetDefaults(targetItemType);
-            player.inventory[0].stack = 10;
-            player.selectedItem = 0;
+            if (!TryEquipTestItem(player, targetItemType))
+                return new { inWorld = true, success = false, message = "暂时无法切换快捷栏，请停止使用物品后重试" };
 
             Vector2 mouseWorld = new Vector2(originX * 16f, originY * 16f);
             Main.mouseX = (int)(mouseWorld.X - Main.screenPosition.X);
@@ -1040,6 +1036,20 @@ namespace TPMLBridge.GABP.Tools
                     ? $"★ 钓鱼池建造大获成功！水体图格数={waterTiles}, 石板池壁数={stoneSlabTiles}"
                     : $"钓鱼池建造未达预期：水体={waterTiles}, 石板={stoneSlabTiles}"
             };
+        }
+
+        private static bool TryEquipTestItem(Terraria.Player player, int type)
+        {
+            if (player.selectedItem != 0 && !player.selectedItemState.CanChangeSelectedItemImmediately)
+                return false;
+
+            player.selectedItemState.Select(0);
+            player.selectedItemState.Update();
+            if (player.selectedItem != 0) return false;
+
+            player.inventory[0].SetDefaults(type);
+            player.inventory[0].stack = 10;
+            return true;
         }
     }
 }

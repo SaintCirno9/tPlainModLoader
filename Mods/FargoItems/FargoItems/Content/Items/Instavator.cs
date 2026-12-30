@@ -26,8 +26,6 @@ namespace FargoItems.Content.Items
 
         public override void SetDefaults()
         {
-            Item.width = 10;
-            Item.height = 32;
             Item.maxStack = 99;
             Item.consumable = true;
             Item.useStyle = ItemUseStyleID.Swing;

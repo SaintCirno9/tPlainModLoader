@@ -16,8 +16,6 @@ namespace FargoItems.Content.Items.Misc
 
 		public override void SetDefaults()
 		{
-			Item.width = 18;
-			Item.height = 18;
 			Item.maxStack = 99;
 			Item.rare = ItemRarityID.Blue;
 			Item.useStyle = ItemUseStyleID.HoldUp;

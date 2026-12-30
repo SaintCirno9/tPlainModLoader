@@ -18,8 +18,6 @@ namespace FargoItems.Content.Items.Explosives
 
         public override void SetDefaults()
         {
-            Item.width = 11;
-            Item.height = 11;
             Item.maxStack = 99;
             Item.consumable = true;
             Item.useStyle = ItemUseStyleID.Swing;
